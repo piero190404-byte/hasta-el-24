@@ -19,31 +19,38 @@
 
     const IMAGENES = {
 
-        portada:
-            "stickers/portada.png",
 
-        pareja:
-            "stickers/pareja.png",
+const IMAGENES = {
 
-        regalos:
-            "stickers/Regalos navideños bajo el árbol-1.png",
+    portada:
+        "stickers/PORTADA.png",
 
-        abrazo:
-            "stickers/Abrazo navideño entre amigos-2.png",
+    pareja:
+        "stickers/PAREJA.png",
 
-        besitos:
-            "stickers/Navidad acogedora junto al árbol-3.png",
+    regalos:
+        "stickers/Regalos navideños bajo el árbol-1.png",
 
-        navidad:
-            "stickers/Suricata y tamalo celebran la Navidad-4.png",
+    abrazo:
+        "stickers/Abrazo navideño entre amigos-2.png",
 
-        dormir:
-            "stickers/Sueños navideños junto a la ventana-5.png",
+    besitos:
+        "stickers/Abrazo navideño entre amigos-2.png",
 
-        arbol:
-            "stickers/Suricatin y Tamalito junto al árbol de Navidad-6.png"
+    navidad:
+        "stickers/Suricata y tamalito celebran la Navidad-4.png",
 
-    };
+    dormir:
+        "stickers/Sueños navideños junto a la ventana-5.png",
+
+    arbol:
+        "stickers/Suricatin y Tamalito junto al árbol de Navidad-6.png",
+
+    juntos:
+        "stickers/Navidad acogedora junto al árbol-3.png"
+
+};
+
 
     /* ==========================================
        COLECCION DE RECUERDOS
