@@ -16,7 +16,7 @@
 
         sticker: "stickers/suricatin.png",
 
-        pareja: "stickers/pareja.png",
+        pareja: "stickers/PAREJA.png",
 
         historia: [
             {
