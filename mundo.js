@@ -12,7 +12,7 @@
 
         // Coloca tu número de WhatsApp
         // incluyendo el código 51 de Perú.
-        whatsapp: "",
+        whatsapp: "51949349391",
 
         sticker: "stickers/suricatin.png",
 
