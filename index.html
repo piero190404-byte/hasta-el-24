@@ -1,0 +1,1472 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Hasta el 24 | Suricatin & Tamalito</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root {
+    --verde: #233921;
+    --verde-claro: #77936e;
+    --rojo: #af2419;
+    --crema: #f5e6d0;
+    --dorado: #dfb85e;
+    --granate: #581c18;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--verde);
+    background-image:
+        radial-gradient(#ffffff0c 2px, transparent 2px),
+        radial-gradient(#ffffff0c 2px, transparent 2px);
+    background-size: 40px 40px;
+    background-position: 0 0, 20px 20px;
+    color: var(--crema);
+    font-family: 'Montserrat', sans-serif;
+}
+
+header {
+    position: relative;
+    background: var(--crema);
+    color: var(--rojo);
+    text-align: center;
+    padding: 14px;
+    z-index: 5;
+    box-shadow: 0 5px 25px #0003;
+}
+
+header::after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: 0;
+    width: 100%;
+    height: 12px;
+    background: radial-gradient(
+        circle at 10px 0,
+        var(--crema) 10px,
+        transparent 11px
+    );
+    background-size: 20px 12px;
+}
+
+.logo {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 45px;
+    letter-spacing: -3px;
+}
+
+.logo span {
+    font-size: 65px;
+    font-style: italic;
+}
+
+.sublogo {
+    font-size: 10px;
+    letter-spacing: 4px;
+    font-weight: 700;
+}
+
+.contenedor {
+    max-width: 1350px;
+    margin: auto;
+    padding: 55px 35px;
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 45px;
+    align-items: center;
+}
+
+.etiqueta {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--dorado);
+}
+
+.presentacion h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(45px, 5vw, 80px);
+    line-height: 1;
+    margin: 20px 0;
+    letter-spacing: -2px;
+}
+
+.presentacion p {
+    font-size: 15px;
+    line-height: 1.9;
+    color: #e0e6d9;
+}
+
+.firma {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 24px !important;
+    color: var(--dorado) !important;
+}
+
+.contador {
+    background: #ffffff09;
+    border: 1px solid #e7d7a34d;
+    border-radius: 18px;
+    padding: 22px;
+    margin-top: 28px;
+}
+
+.contador-titulo {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.tiempo {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.unidad {
+    text-align: center;
+    background: #0002;
+    border-radius: 10px;
+    padding: 12px 3px;
+}
+
+.unidad strong {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    color: var(--dorado);
+}
+
+.unidad small {
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.progreso {
+    margin-top: 25px;
+    padding: 18px 0;
+}
+
+.progreso-texto {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+}
+
+.barra {
+    height: 8px;
+    background: #ffffff20;
+    border-radius: 20px;
+    margin-top: 12px;
+    overflow: hidden;
+}
+
+.barra-interior {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(
+        90deg, #b98835, #f2d78a
+    );
+    transition: width 0.7s;
+}
+
+.marco {
+    position: relative;
+    background: #1c2d1a;
+    padding: 23px;
+    border: 2px dashed #e0e7c9aa;
+    border-radius: 18px;
+    outline: 7px solid #ffffff08;
+    box-shadow: 0 15px 50px #0003;
+}
+
+.dedicatoria {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.dedicatoria small {
+    font-size: 11px;
+    letter-spacing: 4px;
+}
+
+.dedicatoria h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 4vw, 55px);
+    font-style: italic;
+    font-weight: 500;
+    margin: 3px 0;
+}
+
+.calendario {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-auto-rows: clamp(62px, 7vw, 100px);
+    grid-auto-flow: dense;
+    gap: 9px;
+}
+
+.puerta {
+    position: relative;
+    border: 1px solid #ffffff30;
+    border-radius: 13px;
+    overflow: hidden;
+    cursor: pointer;
+    color: var(--granate);
+    box-shadow: 0 5px 0 #0003;
+    transition: transform .25s, filter .25s;
+    font-family: inherit;
+}
+
+.puerta:hover {
+    transform: translateY(-4px);
+    filter: brightness(1.12);
+}
+
+.numero {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    min-width: 36px;
+    padding: 1px 7px;
+    background: var(--crema);
+    border-radius: 10px;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 2.8vw, 37px);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.decoracion {
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    font-size: clamp(18px, 2.5vw, 30px);
+}
+
+.estado {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    font-size: 10px;
+}
+
+.estilo-0 {
+    background-color: #ca2619;
+    background-image: radial-gradient(
+        #f5e6d0 2px, transparent 3px
+    );
+    background-size: 12px 12px;
+}
+
+.estilo-1 {
+    background: repeating-linear-gradient(
+        90deg,
+        #ad241a 0px,
+        #ad241a 11px,
+        #f5e6d0 11px,
+        #f5e6d0 22px
+    );
+}
+
+.estilo-2 {
+    background: #ab2118;
+}
+
+.estilo-3 {
+    background: #77936e;
+}
+
+.estilo-4 {
+    background-color: #f5e6d0;
+    background-image:
+        repeating-linear-gradient(
+            0deg,
+            transparent 0 13px,
+            #a4232255 13px 26px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            transparent 0 13px,
+            #4b795d66 13px 26px
+        );
+}
+
+.estilo-5 {
+    background-color: #698668;
+    background-image:
+        radial-gradient(#d12719 3px, transparent 4px);
+    background-size: 15px 15px;
+}
+
+.estilo-6 {
+    background: #f5e6d0;
+}
+
+.puerta.ancha {
+    grid-column: span 2;
+}
+
+.puerta.especial {
+    grid-column: span 2;
+    grid-row: span 2;
+    background: repeating-linear-gradient(
+        135deg,
+        #c89b3d 0px,
+        #f5de94 12px,
+        #e2b958 24px
+    );
+    border: 3px solid #fff2ba;
+    box-shadow: 0 0 22px #dfb85e66;
+}
+
+.especial .numero {
+    font-size: 56px;
+    padding: 5px 15px;
+}
+
+.especial .decoracion {
+    font-size: 46px;
+    bottom: 35px;
+}
+
+.nochebuena {
+    position: absolute;
+    bottom: 9px;
+    left: 8px;
+    right: 8px;
+    background: var(--granate);
+    color: var(--crema);
+    border-radius: 20px;
+    padding: 6px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 14px;
+}
+
+.disponible {
+    animation: iluminar 2s infinite;
+    border: 2px solid #ffec9c;
+}
+
+.abierta {
+    box-shadow: inset 0 0 0 3px #ffffff55;
+}
+
+.abierta .estado {
+    font-size: 14px;
+}
+
+@keyframes iluminar {
+    0%, 100% {
+        box-shadow: 0 0 5px #eac66b66;
+    }
+    50% {
+        box-shadow: 0 0 25px #ffdf88;
+    }
+}
+
+.leyenda {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    font-size: 10px;
+    margin-top: 22px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: #d1d8c7;
+}
+
+.nieve {
+    position: fixed;
+    top: -25px;
+    color: white;
+    pointer-events: none;
+    z-index: 10;
+    animation: caer linear infinite;
+}
+
+@keyframes caer {
+    from {
+        transform: translateY(-30px) rotate(0deg);
+    }
+    to {
+        transform: translateY(110vh) rotate(360deg);
+    }
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: #071408d9;
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+}
+
+.modal.visible {
+    display: flex;
+}
+
+.carta {
+    position: relative;
+    width: 100%;
+    max-width: 490px;
+    max-height: 90vh;
+    overflow: auto;
+    background: var(--crema);
+    color: var(--granate);
+    padding: 40px 30px;
+    border-radius: 22px;
+    text-align: center;
+    outline: 1px dashed var(--granate);
+    outline-offset: -10px;
+    animation: aparecer .45s ease;
+    box-shadow: 0 20px 90px #0007;
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: scale(.85) translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.cerrar {
+    position: absolute;
+    right: 18px;
+    top: 14px;
+    background: transparent;
+    border: none;
+    font-size: 28px;
+    color: var(--granate);
+    cursor: pointer;
+}
+
+.carta-icono {
+    font-size: 60px;
+    margin: 8px 0;
+}
+
+.carta h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    margin: 15px 0;
+}
+
+.carta p {
+    font-size: 14px;
+    line-height: 1.9;
+    white-space: pre-line;
+}
+
+.carta img,
+.carta video {
+    width: 100%;
+    max-height: 280px;
+    object-fit: contain;
+    border-radius: 12px;
+    margin: 12px 0;
+}
+
+.boton {
+    background: var(--rojo);
+    color: white;
+    padding: 14px 25px;
+    border-radius: 30px;
+    border: none;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+.particula {
+    position: fixed;
+    pointer-events: none;
+    z-index: 120;
+    animation: volar 1.8s ease-out forwards;
+}
+
+@keyframes volar {
+    from {
+        transform: translate(0,0) scale(1);
+        opacity: 1;
+    }
+    to {
+        transform: translate(
+            var(--x), var(--y)
+        ) rotate(300deg) scale(.5);
+        opacity: 0;
+    }
+}
+
+@media (max-width: 850px) {
+    .contenedor {
+        grid-template-columns: 1fr;
+        padding: 35px 16px;
+        gap: 30px;
+    }
+
+    .presentacion {
+        text-align: center;
+    }
+
+    .presentacion h1 {
+        font-size: 52px;
+    }
+
+    .marco {
+        padding: 12px;
+    }
+
+    .calendario {
+        gap: 6px;
+        grid-auto-rows: clamp(55px, 12vw, 95px);
+    }
+
+    .numero {
+        min-width: 25px;
+        font-size: 23px;
+        left: 4px;
+        top: 4px;
+        padding: 1px 4px;
+    }
+
+    .puerta {
+        border-radius: 9px;
+    }
+
+    .especial .numero {
+        font-size: 42px;
+    }
+
+    .decoracion {
+        font-size: 19px;
+        right: 3px;
+        bottom: 4px;
+    }
+
+    .estado {
+        font-size: 8px;
+        right: 2px;
+        top: 3px;
+    }
+
+    .nochebuena {
+        font-size: 11px;
+    }
+
+    .logo {
+        font-size: 35px;
+    }
+
+    .logo span {
+        font-size: 50px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+
+    .nieve {
+        display: none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        hasta el <span>24</span>
+    </div>
+    <div class="sublogo">
+        NUESTRA NAVIDAD 2026
+    </div>
+</header>
+
+<main class="contenedor">
+
+    <section class="presentacion">
+
+        <div class="etiqueta">
+            Una Navidad hecha para ti
+        </div>
+
+        <h1>
+            24 días,<br>
+            un solo amor.
+        </h1>
+
+        <p>
+            Mi querido Tamalito, esta Navidad quería
+            regalarte algo diferente. Algo que puedas
+            disfrutar poquito a poquito, recordando
+            lo especial que eres para mí.
+        </p>
+
+        <p>
+            Cada día encontrarás una nueva sorpresa
+            preparada con mucho amor. Tendrás que
+            esperar hasta el día correspondiente
+            para descubrirla.
+        </p>
+
+        <p class="firma">
+            Con todo mi amor, tu Suricatin. ♥
+        </p>
+
+        <div class="contador">
+
+            <div class="contador-titulo" id="tituloContador">
+                TU PRÓXIMA SORPRESA EN
+            </div>
+
+            <div class="tiempo">
+
+                <div class="unidad">
+                    <strong id="dias">00</strong>
+                    <small>DÍAS</small>
+                </div>
+
+                <div class="unidad">
+                    <strong id="horas">00</strong>
+                    <small>HORAS</small>
+                </div>
+
+                <div class="unidad">
+                    <strong id="minutos">00</strong>
+                    <small>MIN</small>
+                </div>
+
+                <div class="unidad">
+                    <strong id="segundos">00</strong>
+                    <small>SEG</small>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="progreso">
+            <div class="progreso-texto">
+                <span>Nuestras sorpresas</span>
+                <span id="textoProgreso">0 de 24</span>
+            </div>
+
+            <div class="barra">
+                <div class="barra-interior" id="barraProgreso">
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="marco">
+
+        <div class="dedicatoria">
+            <small>PARA</small>
+            <h2>TAMALITO</h2>
+            <small>DE PARTE DE SURICATIN</small>
+        </div>
+
+        <div class="calendario" id="calendario"></div>
+
+        <div class="leyenda">
+            <span>🔒 Próximamente</span>
+            <span>✨ Disponible</span>
+            <span>❤️ Abierto</span>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    Hecho con amor por tu Suricatin ❤️
+    <br><br>
+    Diciembre de 2026 · Nuestra pequeña Navidad
+</footer>
+
+<div class="modal" id="modal" role="dialog"
+     aria-modal="true" aria-labelledby="modalTitulo">
+
+    <div class="carta">
+
+        <button class="cerrar"
+                aria-label="Cerrar"
+                onclick="cerrarModal()">×</button>
+
+        <div class="carta-icono" id="modalIcono"></div>
+
+        <div class="etiqueta"
+             style="color:#a66b25"
+             id="modalFecha"></div>
+
+        <h2 id="modalTitulo"></h2>
+
+        <div id="modalMultimedia"></div>
+
+        <p id="modalMensaje"></p>
+
+        <button class="boton" onclick="cerrarModal()">
+            Guardar en mi corazón ♥
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+/* =====================================
+   CONFIGURACIÓN GENERAL
+===================================== */
+
+const ANIO = 2026;
+
+const ZONA = "America/Lima";
+
+const CLAVE = "suricatin-tamalito-navidad-2026";
+
+const ORDEN = [
+    1, 9, 17, 5, 12, 21,
+    3, 24, 14, 7, 19, 2,
+    10, 16, 22, 6, 13,
+    4, 20, 8, 15, 11, 23, 18
+];
+
+const ICONOS = [
+    "🎄", "🎁", "🎀", "❄️",
+    "🧸", "⭐", "🔔", "🦌",
+    "🕯️", "🍪", "❤️", "☃️"
+];
+
+
+/* =====================================
+   LAS 24 SORPRESAS
+   PUEDES EDITAR LOS MENSAJES
+===================================== */
+
+const REGALOS = {
+
+    1: {
+        icono: "💌",
+        titulo: "El comienzo de nuestra Navidad",
+        mensaje: "Mi Tamalito, hoy comienza una pequeña aventura que preparé especialmente para ti. Durante estos 24 días quiero recordarte lo mucho que te amo."
+    },
+
+    2: {
+        icono: "🫂",
+        titulo: "Un abrazo pendiente",
+        mensaje: "Este regalo vale por un abrazo muy largo de tu Suricatin. De esos que hacen que el mundo deje de importar por un momento."
+    },
+
+    3: {
+        icono: "📸",
+        titulo: "Nuestros recuerdos",
+        mensaje: "Si pudiera guardar todos nuestros momentos en una cajita, tendría el tesoro más bonito del mundo."
+    },
+
+    4: {
+        icono: "🌷",
+        titulo: "Una razón para amarte",
+        mensaje: "Amo la manera en que conviertes los momentos pequeños en recuerdos especiales."
+    },
+
+    5: {
+        icono: "🎵",
+        titulo: "Nuestra canción",
+        mensaje: "Hay canciones que me hacen pensar en ti, pero ninguna puede explicar completamente lo que siento."
+    },
+
+    6: {
+        icono: "🍫",
+        titulo: "Algo dulce",
+        mensaje: "Vale por tu chocolate favorito, acompañado de muchos besitos."
+    },
+
+    7: {
+        icono: "🧸",
+        titulo: "Tu Suricatin",
+        mensaje: "Tu Suricatin quiere recordarte que siempre tiene un espacio reservado para ti en su corazón."
+    },
+
+    8: {
+        icono: "🌙",
+        titulo: "Antes de dormir",
+        mensaje: "Que esta noche descanses sabiendo que hay alguien que piensa en ti y desea verte feliz."
+    },
+
+    9: {
+        icono: "✨",
+        titulo: "Mi persona favorita",
+        mensaje: "Gracias por ser parte de mis días, de mis historias y de mis sueños."
+    },
+
+    10: {
+        icono: "🎬",
+        titulo: "Una cita de película",
+        mensaje: "Vale por una noche de películas, comida rica y muchos abrazos."
+    },
+
+    11: {
+        icono: "💗",
+        titulo: "Mil pequeños detalles",
+        mensaje: "Me gustan esos pequeños detalles tuyos que hacen que seas tú y nadie más."
+    },
+
+    12: {
+        icono: "🎄",
+        titulo: "La mitad del camino",
+        mensaje: "Ya llegamos a la mitad de nuestra aventura navideña. Todavía quedan muchas sorpresas y muchísimo amor."
+    },
+
+    13: {
+        icono: "☕",
+        titulo: "Un momento juntos",
+        mensaje: "Vale por una tarde juntos, conversando de todo y de nada."
+    },
+
+    14: {
+        icono: "💞",
+        titulo: "Nuestro día especial",
+        mensaje: "Hoy quiero celebrar todos los momentos que nos han traído hasta aquí. Gracias por compartir esta historia conmigo."
+    },
+
+    15: {
+        icono: "🌟",
+        titulo: "Un deseo",
+        mensaje: "Mi deseo esta Navidad es seguir creando recuerdos bonitos a tu lado."
+    },
+
+    16: {
+        icono: "🐾",
+        titulo: "Nuestra pequeña aventura",
+        mensaje: "Suricatin y Tamalito tienen muchas aventuras por vivir. Esta es solo una de ellas."
+    },
+
+    17: {
+        icono: "😘",
+        titulo: "Besitos ilimitados",
+        mensaje: "Este vale no tiene fecha de vencimiento. Puedes reclamar todos los besitos que quieras."
+    },
+
+    18: {
+        icono: "🌹",
+        titulo: "Gracias por existir",
+        mensaje: "Gracias por tu compañía, por tus sonrisas y por todos los momentos compartidos."
+    },
+
+    19: {
+        icono: "📝",
+        titulo: "Una pequeña promesa",
+        mensaje: "Quiero seguir aprendiendo a amarte, escucharte y acompañarte de la mejor manera posible."
+    },
+
+    20: {
+        icono: "🏠",
+        titulo: "Mi lugar favorito",
+        mensaje: "Mis momentos favoritos no dependen del lugar, sino de poder compartirlos contigo."
+    },
+
+    21: {
+        icono: "🎀",
+        titulo: "Un regalo misterioso",
+        mensaje: "Vale por una sorpresa que tu Suricatin tendrá que entregarte personalmente."
+    },
+
+    22: {
+        icono: "❄️",
+        titulo: "Ya casi es Navidad",
+        mensaje: "Solo faltan dos días para descubrir el último regalo. Espero que hayas disfrutado cada pequeña sorpresa."
+    },
+
+    23: {
+        icono: "🕯️",
+        titulo: "Una noche antes",
+        mensaje: "Mañana llegará el último regalo, pero lo más bonito es que nuestra historia continuará después de Navidad."
+    },
+
+    24: {
+        icono: "🎁",
+        titulo: "Feliz Navidad, mi Tamalito",
+        mensaje: "Mi amor:\n\nDurante estos 24 días quise regalarte pequeños pedacitos de mi corazón.\n\nGracias por cada abrazo, cada sonrisa, cada aventura y cada momento compartido.\n\nEspero que esta sea una de muchas Navidades juntos.\n\nTe amo muchísimo.\n\nCon todo mi amor,\nTu Suricatin. ❤️"
+    }
+
+};
+
+
+/* =====================================
+   ALMACENAMIENTO DE REGALOS ABIERTOS
+===================================== */
+
+let abiertos = [];
+
+try {
+    const datos = JSON.parse(
+        localStorage.getItem(CLAVE) || "[]"
+    );
+
+    if (Array.isArray(datos)) {
+        abiertos = [...new Set(datos)].filter(
+            n => Number.isInteger(n) && n >= 1 && n <= 24
+        );
+    }
+} catch (error) {
+    abiertos = [];
+}
+
+function guardar() {
+    try {
+        localStorage.setItem(
+            CLAVE,
+            JSON.stringify(abiertos)
+        );
+    } catch (error) {
+        console.warn("No se pudo guardar el progreso.");
+    }
+}
+
+
+/* =====================================
+   FECHAS SEGÚN EL HORARIO DE PERÚ
+===================================== */
+
+function fechaPeru() {
+
+    const partes = new Intl.DateTimeFormat("en-CA", {
+        timeZone: ZONA,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(new Date());
+
+    const datos = Object.fromEntries(
+        partes.map(p => [p.type, p.value])
+    );
+
+    return `${datos.year}-${datos.month}-${datos.day}`;
+}
+
+function fechaRegalo(dia) {
+    return `${ANIO}-12-${String(dia).padStart(2, "0")}`;
+}
+
+function fechaApertura(dia) {
+    return new Date(
+        `${fechaRegalo(dia)}T00:00:00-05:00`
+    );
+}
+
+function estaDisponible(dia) {
+    return fechaPeru() === fechaRegalo(dia);
+}
+
+function estaAbierto(dia) {
+    return abiertos.includes(dia)
+        && fechaPeru() >= fechaRegalo(dia);
+}
+
+
+/* =====================================
+   CONSTRUIR CALENDARIO
+===================================== */
+
+function renderizarCalendario() {
+
+    const calendario = document.getElementById("calendario");
+
+    calendario.innerHTML = "";
+
+    ORDEN.forEach((dia, indice) => {
+
+        const puerta = document.createElement("button");
+
+        puerta.type = "button";
+
+        puerta.className =
+            `puerta estilo-${indice % 7}`;
+
+        if (dia === 1) {
+            puerta.classList.add("ancha");
+        }
+
+        if (dia === 24) {
+            puerta.classList.add("especial");
+        }
+
+        let estado = "🔒";
+
+        if (estaAbierto(dia)) {
+
+            puerta.classList.add("abierta");
+            estado = "❤️";
+
+        } else if (estaDisponible(dia)) {
+
+            puerta.classList.add("disponible");
+            estado = "✨";
+
+        }
+
+        puerta.setAttribute(
+            "aria-label",
+            `Regalo del día ${dia}, ${estado}`
+        );
+
+        puerta.innerHTML = `
+            <span class="numero">${dia}</span>
+            <span class="estado">${estado}</span>
+            <span class="decoracion">
+                ${dia === 24 ? "🎁" :
+                    ICONOS[indice % ICONOS.length]}
+            </span>
+            ${dia === 24 ?
+                '<span class="nochebuena">Nochebuena</span>'
+                : ""}
+        `;
+
+        puerta.addEventListener(
+            "click",
+            () => abrirRegalo(dia)
+        );
+
+        calendario.appendChild(puerta);
+
+    });
+
+    actualizarProgreso();
+
+}
+
+function actualizarProgreso() {
+
+    const cantidad = abiertos.filter(
+        dia => estaAbierto(dia)
+    ).length;
+
+    document.getElementById("textoProgreso")
+        .textContent = `${cantidad} de 24`;
+
+    document.getElementById("barraProgreso")
+        .style.width = `${cantidad / 24 * 100}%`;
+
+}
+
+
+/* =====================================
+   ABRIR SORPRESAS
+===================================== */
+
+function abrirRegalo(dia) {
+
+    const hoy = fechaPeru();
+
+    if (hoy < fechaRegalo(dia)) {
+
+        mostrarModal(
+            "🔒",
+            `DÍA ${dia} DE DICIEMBRE`,
+            "Todavía no, mi amor",
+            `Esta sorpresa aún está guardadita para ti.\n\nPodrás abrirla el ${dia} de diciembre.\n\nUn poquito de paciencia, mi Tamalito. ♥`
+        );
+
+        return;
+    }
+
+    if (!estaAbierto(dia) && !estaDisponible(dia)) {
+
+        mostrarModal(
+            "💌",
+            `DÍA ${dia} DE DICIEMBRE`,
+            "Este día ya pasó",
+            "Esta sorpresa estaba reservada para su día especial. Recuerda visitar nuestro calendario cada día."
+        );
+
+        return;
+    }
+
+    const regalo = REGALOS[dia];
+
+    const primeraVez = !estaAbierto(dia);
+
+    if (primeraVez) {
+
+        abiertos.push(dia);
+
+        guardar();
+
+        renderizarCalendario();
+
+        lanzarCorazones(dia === 24 ? 100 : 35);
+
+    }
+
+    mostrarModal(
+        regalo.icono,
+        `${dia} DE DICIEMBRE DE ${ANIO}`,
+        regalo.titulo,
+        regalo.mensaje,
+        regalo
+    );
+
+    actualizarContador();
+
+}
+
+
+/* =====================================
+   MOSTRAR CARTA O REGALO
+===================================== */
+
+function mostrarModal(
+    icono,
+    fecha,
+    titulo,
+    mensaje,
+    regalo = {}
+) {
+
+    document.getElementById("modalIcono")
+        .textContent = icono;
+
+    document.getElementById("modalFecha")
+        .textContent = fecha;
+
+    document.getElementById("modalTitulo")
+        .textContent = titulo;
+
+    document.getElementById("modalMensaje")
+        .textContent = mensaje;
+
+    const multimedia =
+        document.getElementById("modalMultimedia");
+
+    multimedia.innerHTML = "";
+
+    if (regalo.imagen) {
+
+        const imagen = document.createElement("img");
+
+        imagen.src = regalo.imagen;
+
+        imagen.alt = regalo.titulo;
+
+        multimedia.appendChild(imagen);
+
+    }
+
+    if (regalo.video) {
+
+        const video = document.createElement("video");
+
+        video.src = regalo.video;
+
+        video.controls = true;
+
+        video.playsInline = true;
+
+        multimedia.appendChild(video);
+
+    }
+
+    if (regalo.audio) {
+
+        const audio = document.createElement("audio");
+
+        audio.src = regalo.audio;
+
+        audio.controls = true;
+
+        audio.style.maxWidth = "100%";
+
+        multimedia.appendChild(audio);
+
+    }
+
+    document.getElementById("modal")
+        .classList.add("visible");
+
+    document.body.style.overflow = "hidden";
+
+}
+
+function cerrarModal() {
+
+    document.getElementById("modal")
+        .classList.remove("visible");
+
+    document.getElementById("modalMultimedia")
+        .innerHTML = "";
+
+    document.body.style.overflow = "";
+
+}
+
+document.getElementById("modal")
+    .addEventListener("click", function(e) {
+
+        if (e.target === this) {
+            cerrarModal();
+        }
+
+    });
+
+document.addEventListener("keydown", e => {
+
+    if (e.key === "Escape") {
+        cerrarModal();
+    }
+
+});
+
+
+/* =====================================
+   CUENTA REGRESIVA
+===================================== */
+
+function actualizarContador() {
+
+    const ahora = new Date();
+
+    let siguiente = null;
+
+    const titulo =
+        document.getElementById("tituloContador");
+
+    const hoy = fechaPeru();
+
+    const disponible = ORDEN.find(
+        dia => estaDisponible(dia) && !estaAbierto(dia)
+    );
+
+    if (disponible) {
+
+        titulo.textContent =
+            `¡TU REGALO DEL DÍA ${disponible} ESTÁ LISTO!`;
+
+        mostrarTiempo(0);
+
+        return;
+
+    }
+
+    for (let dia = 1; dia <= 24; dia++) {
+
+        if (fechaRegalo(dia) > hoy) {
+
+            siguiente = fechaApertura(dia);
+
+            break;
+
+        }
+
+    }
+
+    if (!siguiente) {
+
+        titulo.textContent =
+            "¡FELIZ NAVIDAD, MI TAMALITO!";
+
+        mostrarTiempo(0);
+
+        return;
+
+    }
+
+    titulo.textContent =
+        "TU PRÓXIMA SORPRESA EN";
+
+    mostrarTiempo(
+        Math.max(0, siguiente.getTime() - ahora.getTime())
+    );
+
+}
+
+function mostrarTiempo(diferencia) {
+
+    const total = Math.floor(diferencia / 1000);
+
+    const valores = {
+        dias: Math.floor(total / 86400),
+        horas: Math.floor(total / 3600) % 24,
+        minutos: Math.floor(total / 60) % 60,
+        segundos: total % 60
+    };
+
+    Object.entries(valores).forEach(([id, valor]) => {
+
+        document.getElementById(id).textContent =
+            String(valor).padStart(2, "0");
+
+    });
+
+}
+
+
+/* =====================================
+   NIEVE NAVIDEÑA
+===================================== */
+
+function crearNieve() {
+
+    for (let i = 0; i < 40; i++) {
+
+        const copo = document.createElement("span");
+
+        copo.className = "nieve";
+
+        copo.textContent =
+            ["❄", "❅", "✦", "·"][i % 4];
+
+        copo.style.left = `${Math.random() * 100}vw`;
+
+        copo.style.fontSize =
+            `${7 + Math.random() * 15}px`;
+
+        copo.style.opacity =
+            0.15 + Math.random() * 0.5;
+
+        copo.style.animationDuration =
+            `${8 + Math.random() * 15}s`;
+
+        copo.style.animationDelay =
+            `${-Math.random() * 20}s`;
+
+        document.body.appendChild(copo);
+
+    }
+
+}
+
+
+/* =====================================
+   ANIMACIÓN DE CORAZONES
+===================================== */
+
+function lanzarCorazones(cantidad) {
+
+    for (let i = 0; i < cantidad; i++) {
+
+        const particula = document.createElement("span");
+
+        particula.className = "particula";
+
+        particula.textContent =
+            ["❤️", "✨", "⭐", "💕", "🎄"][i % 5];
+
+        particula.style.left = "50vw";
+
+        particula.style.top = "50vh";
+
+        particula.style.fontSize =
+            `${12 + Math.random() * 20}px`;
+
+        particula.style.setProperty(
+            "--x",
+            `${(Math.random() - .5) * 700}px`
+        );
+
+        particula.style.setProperty(
+            "--y",
+            `${(Math.random() - .5) * 800}px`
+        );
+
+        document.body.appendChild(particula);
+
+        setTimeout(() => particula.remove(), 1900);
+
+    }
+
+}
+
+
+/* =====================================
+   INICIAR CALENDARIO
+===================================== */
+
+renderizarCalendario();
+
+actualizarContador();
+
+crearNieve();
+
+let ultimaFecha = fechaPeru();
+
+setInterval(() => {
+
+    actualizarContador();
+
+    if (ultimaFecha !== fechaPeru()) {
+
+        ultimaFecha = fechaPeru();
+
+        renderizarCalendario();
+
+    }
+
+}, 1000);
+
+window.addEventListener("storage", () => {
+
+    try {
+
+        const datos = JSON.parse(
+            localStorage.getItem(CLAVE) || "[]"
+        );
+
+        abiertos = Array.isArray(datos)
+            ? [...new Set(datos)].filter(
+                n => Number.isInteger(n) && n >= 1 && n <= 24
+            )
+            : [];
+
+        renderizarCalendario();
+
+        actualizarContador();
+
+    } catch (error) {}
+
+});
+
+</script>
+
+</body>
+</html>
