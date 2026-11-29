@@ -17,9 +17,6 @@
        ARCHIVOS ORIGINALES
     ========================================== */
 
-    const IMAGENES = {
-
-
 const IMAGENES = {
 
     portada:
