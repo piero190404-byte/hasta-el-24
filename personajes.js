@@ -17,6 +17,7 @@
        ARCHIVOS ORIGINALES
     ========================================== */
 
+
 const IMAGENES = {
 
     portada:
@@ -31,20 +32,17 @@ const IMAGENES = {
     abrazo:
         "stickers/Abrazo navideño entre amigos-2.png",
 
-    besitos:
-        "stickers/Abrazo navideño entre amigos-2.png",
+    arbol:
+        "stickers/Navidad acogedora junto al árbol-3.png",
 
-    navidad:
+    besitos:
         "stickers/Suricata y tamalito celebran la Navidad-4.png",
 
     dormir:
         "stickers/Sueños navideños junto a la ventana-5.png",
 
-    arbol:
-        "stickers/Suricatin y Tamalito junto al árbol de Navidad-6.png",
-
-    juntos:
-        "stickers/Navidad acogedora junto al árbol-3.png"
+    navidad:
+        "stickers/Suricatin y Tamalito junto al árbol de Navidad-6.png"
 
 };
 
