@@ -140,34 +140,36 @@ const IMAGENES = {
        ILUSTRACIONES PARA LOS 24 DIAS
     ========================================== */
 
-    const ILUSTRACIONES_DIARIAS = {
+    
+const ILUSTRACIONES_DIARIAS = {
 
-        1: IMAGENES.portada,
-        2: IMAGENES.abrazo,
-        3: IMAGENES.pareja,
-        4: IMAGENES.pareja,
-        5: IMAGENES.pareja,
-        6: IMAGENES.regalos,
-        7: IMAGENES.pareja,
-        8: IMAGENES.dormir,
-        9: IMAGENES.pareja,
-        10: IMAGENES.abrazo,
-        11: IMAGENES.pareja,
-        12: IMAGENES.arbol,
-        13: IMAGENES.pareja,
-        14: IMAGENES.abrazo,
-        15: IMAGENES.pareja,
-        16: IMAGENES.arbol,
-        17: IMAGENES.besitos,
-        18: IMAGENES.pareja,
-        19: IMAGENES.abrazo,
-        20: IMAGENES.pareja,
-        21: IMAGENES.regalos,
-        22: IMAGENES.arbol,
-        23: IMAGENES.dormir,
-        24: IMAGENES.navidad
+    1: IMAGENES.portada,
+    2: IMAGENES.abrazo,
+    3: IMAGENES.pareja,
+    4: IMAGENES.pareja,
+    5: IMAGENES.pareja,
+    6: IMAGENES.regalos,
+    7: IMAGENES.besitos,
+    8: IMAGENES.dormir,
+    9: IMAGENES.pareja,
+    10: IMAGENES.abrazo,
+    11: IMAGENES.pareja,
+    12: IMAGENES.arbol,
+    13: IMAGENES.besitos,
+    14: IMAGENES.abrazo,
+    15: IMAGENES.pareja,
+    16: IMAGENES.arbol,
+    17: IMAGENES.besitos,
+    18: IMAGENES.pareja,
+    19: IMAGENES.abrazo,
+    20: IMAGENES.pareja,
+    21: IMAGENES.regalos,
+    22: IMAGENES.arbol,
+    23: IMAGENES.dormir,
+    24: IMAGENES.navidad
 
-    };
+};
+
 
     /* ==========================================
        ESTILOS PREMIUM
