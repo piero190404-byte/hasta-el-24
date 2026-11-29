@@ -16,7 +16,7 @@
 
         suricatin: "stickers/suricatin.png",
 
-        pareja: "stickers/pareja.png",
+        pareja: "stickers/PAREJA.png",
 
         musicaFinal: "musica/final.mp3",
 
