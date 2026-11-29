@@ -1,0 +1,360 @@
+
+/* =========================================
+   HASTA EL 24 - EDICION NAVIDENA PREMIUM
+   SURICATIN & TAMALITO
+========================================= */
+
+:root {
+    --oro-claro: #f5dfa2;
+    --oro-oscuro: #b28a40;
+    --verde-premium: #263c24;
+}
+
+/* FONDO NAVIDEÑO */
+
+body {
+    background-color: #30472d;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23aec19e' stroke-width='2.5' opacity='.15'%3E%3Cpath d='M30 15 L12 42 H23 L5 62 H26 V74 H34 V62 H55 L37 42 H48 Z'/%3E%3Ccircle cx='125' cy='38' r='19'/%3E%3Cpath d='M125 19 V10 M120 10 H130 M110 34 Q125 48 140 34 M110 44 Q125 58 140 44'/%3E%3Crect x='18' y='116' width='44' height='38' rx='3'/%3E%3Cpath d='M40 116 V154 M18 130 H62 M40 116 Q10 86 20 110 Q28 120 40 116 Q70 86 60 110 Q52 120 40 116'/%3E%3Cpath d='M125 100 V150 M100 125 H150 M107 107 L143 143 M107 143 L143 107'/%3E%3C/g%3E%3Cg fill='%23aec19e' opacity='.15'%3E%3Cpath d='M85 65 L88 73 L97 73 L90 79 L93 88 L85 82 L77 88 L80 79 L73 73 L82 73Z'/%3E%3Ccircle cx='165' cy='85' r='3'/%3E%3Ccircle cx='80' cy='160' r='3'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 180px 180px;
+}
+
+header {
+    box-shadow: 0 6px 30px #0004;
+}
+
+.logo {
+    text-shadow: 1px 2px 0 #d6bca7;
+}
+
+.marco {
+    background: linear-gradient(
+        145deg,
+        #263c24,
+        #192b19
+    );
+    border: 2px dashed #d9d6b2;
+    box-shadow:
+        0 20px 60px #0005,
+        inset 0 0 35px #0002;
+}
+
+.presentacion h1 {
+    text-shadow: 0 4px 20px #0003;
+}
+
+.puerta {
+    transition:
+        transform .35s,
+        box-shadow .35s,
+        filter .35s;
+}
+
+.puerta:hover {
+    transform: translateY(-5px) rotate(-1deg);
+    box-shadow: 0 8px 20px #0005;
+}
+
+/* LUCES NAVIDEÑAS */
+
+.luces-navidad {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    pointer-events: none;
+    z-index: 20;
+}
+
+.luz-navidad {
+    width: 8px;
+    height: 15px;
+    border-radius: 50%;
+    position: relative;
+    background: var(--color-luz);
+    box-shadow: 0 0 12px var(--color-luz);
+    animation: parpadear 2s infinite alternate;
+    animation-delay: var(--retraso);
+}
+
+.luz-navidad::before {
+    content: "";
+    position: absolute;
+    width: 6px;
+    height: 5px;
+    background: #263b24;
+    left: 1px;
+    top: -4px;
+    border-radius: 2px;
+}
+
+@keyframes parpadear {
+    from {
+        opacity: .3;
+        filter: brightness(.7);
+    }
+    to {
+        opacity: 1;
+        filter: brightness(1.5);
+    }
+}
+
+/* REGALO INTERACTIVO */
+
+.regalo-escenario {
+    position: relative;
+    height: 240px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 800px;
+}
+
+.regalo-caja {
+    position: relative;
+    width: 155px;
+    height: 125px;
+    margin-top: 40px;
+    background: repeating-linear-gradient(
+        45deg,
+        #ab2118 0 15px,
+        #c72c1f 15px 30px
+    );
+    border-radius: 5px 5px 12px 12px;
+    box-shadow: 0 18px 25px #0003;
+    transition: transform .5s;
+    cursor: pointer;
+}
+
+.regalo-caja::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 28px;
+    background: linear-gradient(
+        90deg,
+        #c69b3c,
+        #f9e5a7,
+        #c69b3c
+    );
+    left: calc(50% - 14px);
+}
+
+.regalo-caja::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 22px;
+    background: #e7c268;
+    top: 45px;
+    left: 0;
+}
+
+.regalo-tapa {
+    position: absolute;
+    width: 171px;
+    height: 32px;
+    background: #b92318;
+    top: -19px;
+    left: -8px;
+    border-radius: 6px;
+    z-index: 3;
+    box-shadow: 0 6px 10px #0003;
+    transition: transform .9s, opacity .9s;
+}
+
+.regalo-tapa::before {
+    content: "";
+    position: absolute;
+    width: 28px;
+    height: 100%;
+    background: #efcf78;
+    left: calc(50% - 14px);
+}
+
+.regalo-lazo {
+    position: absolute;
+    font-size: 65px;
+    left: 50%;
+    top: -75px;
+    transform: translateX(-50%);
+    z-index: 4;
+}
+
+.regalo-caja:hover {
+    transform: scale(1.05);
+}
+
+.regalo-caja.abriendo {
+    animation: mover-regalo .8s ease;
+}
+
+.regalo-caja.abriendo .regalo-tapa {
+    transform: translateY(-130px) rotate(-25deg);
+    opacity: 0;
+}
+
+.regalo-caja.abriendo .regalo-lazo {
+    animation: volar-lazo .8s forwards;
+}
+
+@keyframes mover-regalo {
+    0%, 100% {
+        transform: rotate(0);
+    }
+    25% {
+        transform: rotate(-8deg);
+    }
+    75% {
+        transform: rotate(8deg);
+    }
+}
+
+@keyframes volar-lazo {
+    to {
+        transform: translate(-50%, -130px)
+                   rotate(30deg);
+        opacity: 0;
+    }
+}
+
+/* REGALO DORADO */
+
+.regalo-caja.dorado {
+    background: repeating-linear-gradient(
+        45deg,
+        #ba923b 0 15px,
+        #f0d88d 15px 30px
+    );
+    box-shadow: 0 0 45px #d6a84799;
+}
+
+.regalo-caja.dorado .regalo-tapa {
+    background: #deb65e;
+}
+
+/* BOTONES AUXILIARES */
+
+.controles-navidad {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    display: flex;
+    gap: 10px;
+    z-index: 30;
+}
+
+.control-navidad {
+    width: 46px;
+    height: 46px;
+    border: 1px solid #d8bf83;
+    border-radius: 50%;
+    background: #21351f;
+    color: #f5e6d0;
+    cursor: pointer;
+    font-size: 20px;
+    box-shadow: 0 5px 20px #0004;
+}
+
+.control-navidad:hover {
+    background: #a9251c;
+}
+
+/* MODO DE PREVISUALIZACION */
+
+.aviso-preview {
+    background: #e1b95f;
+    color: #4b3017;
+    text-align: center;
+    padding: 10px;
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.aviso-preview a {
+    color: #581c18;
+    margin-left: 12px;
+}
+
+/* GRAN FINAL */
+
+.carta.gran-final {
+    background: radial-gradient(
+        ellipse at top,
+        #fff7d9,
+        #e8c77d
+    );
+    border: 3px solid #fff2c5;
+    box-shadow:
+        0 0 60px #e3bd6377,
+        0 20px 90px #0007;
+    max-width: 650px;
+}
+
+.gran-final h2 {
+    color: #822519;
+    font-size: clamp(30px, 5vw, 46px);
+}
+
+.gran-final .carta-icono {
+    animation: corazon-final 1.5s infinite;
+}
+
+@keyframes corazon-final {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.16);
+    }
+}
+
+/* STICKERS PERSONALIZADOS */
+
+.sticker-navideno {
+    display: block;
+    width: 160px;
+    max-width: 65%;
+    margin: 15px auto;
+    animation: flotar-sticker 3s ease-in-out infinite;
+}
+
+@keyframes flotar-sticker {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-9px);
+    }
+}
+
+@media (max-width: 600px) {
+
+    .luces-navidad .luz-navidad:nth-child(even) {
+        display: none;
+    }
+
+    .controles-navidad {
+        right: 12px;
+        bottom: 12px;
+    }
+
+    .regalo-escenario {
+        height: 220px;
+    }
+
+    .carta {
+        padding: 35px 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .luz-navidad,
+    .sticker-navideno,
+    .gran-final .carta-icono {
+        animation: none !important;
+    }
+}
