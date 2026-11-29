@@ -10,7 +10,7 @@
 
     const CONFIG = {
         musica: "musica/navidad.mp3",
-        sticker: "stickers/pareja.png",
+        sticker: "stickers/PAREJA.png",
         volumen: 0.25,
         nombre: "Tamalito"
     };
