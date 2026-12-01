@@ -2,6 +2,18 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+
+<script>
+(function () {
+    const url = new URL(window.location.href);
+
+    if (url.searchParams.has("preview")) {
+        url.searchParams.delete("preview");
+        window.location.replace(url.href);
+    }
+})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -609,7 +621,19 @@ footer {
 
 </style>
 </head>
+<script>
+    (() => {
+        const url = new URL(window.location.href);
 
+        if (url.searchParams.has("preview")) {
+
+            url.searchParams.delete("preview");
+
+            window.location.replace(url.href);
+
+        }
+    })();
+</script>
 <body>
 
 <header>
