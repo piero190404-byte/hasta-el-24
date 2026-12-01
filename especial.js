@@ -40,33 +40,33 @@
         navidad:
             "stickers/Suricatin y Tamalito junto al árbol de Navidad-6.png",
 
-        canciones: [
 
-            {
-                titulo: "Nuestra canción",
-                artista: "Para mi Tamalito",
-                archivo: "musica/cancion01.mp3",
-                dedicatoria:
-                    "Cada vez que escuches esta canción, acuérdate de tu Suricatin."
-            },
+canciones: [
 
-            {
-                titulo: "Un recuerdo bonito",
-                artista: "Suricatin & Tamalito",
-                archivo: "musica/cancion02.mp3",
-                dedicatoria:
-                    "Para recordar todos nuestros momentos especiales."
-            },
+    {
+        titulo: "Eres Tú",
 
-            {
-                titulo: "Nuestra Navidad",
-                artista: "Con todo mi amor",
-                archivo: "musica/cancion03.mp3",
-                dedicatoria:
-                    "Una canción para celebrar nuestra pequeña Navidad."
-            }
+        artista: "Matisse & Reik",
 
-        ],
+        archivo: "musica/cancion01.mp3",
+
+        dedicatoria:
+            "Porque entre tantas personas, te elegiría a ti una y mil veces. Te amo, mi Tamalito preciado. ❤️"
+    },
+
+    {
+        titulo: "Contigo Me Siento Bien",
+
+        artista: "Alek Pérez",
+
+        archivo: "musica/cancion02.mp3",
+
+        dedicatoria:
+            "Porque contigo los días son más bonitos, los abrazos más especiales y la vida mucho más feliz. Con amor, tu Suricatin. ❤️"
+    }
+
+],
+
 
         recuerdos: [
 
