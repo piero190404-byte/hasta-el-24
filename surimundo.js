@@ -1,1932 +1,1561 @@
-
 (() => {
     "use strict";
 
-    /* =========================================
-       HASTA EL 24 - VERSION 10.0
-       SURIMUNDO - NUESTRA CASITA VIRTUAL
-    ========================================= */
+    /* =========================================================
+       SURIMUNDO V10.1
+       CASITA ILUSTRADA + ESTADOS DE SURICATIN
+    ========================================================= */
 
-    const CLAVE = "surimundo-2026-v1";
+    const STORAGE_KEY = "surimundo-2026-v1";
 
-    const IMG = {
-        pareja: "stickers/PAREJA.png",
+    const ASSETS = {
         portada: "stickers/PORTADA.png",
+        pareja: "stickers/PAREJA.png",
         abrazo: "stickers/Abrazo navideño entre amigos-2.png",
         besitos: "stickers/Suricata y tamalito celebran la Navidad-4.png",
         dormir: "stickers/Sueños navideños junto a la ventana-5.png",
         regalos: "stickers/Regalos navideños bajo el árbol-1.png",
-        arbol: "stickers/Navidad acogedora junto al árbol-3.png"
-    };
+        arbol: "stickers/Navidad acogedora junto al árbol-3.png",
 
-    const ALIMENTOS = [
-        {id:"pizza", emoji:"🍕", nombre:"Pizza", precio:15, valor:30},
-        {id:"tamal", emoji:"🫔", nombre:"Tamalito", precio:10, valor:25},
-        {id:"chocolate", emoji:"🍫", nombre:"Chocolate", precio:12, valor:20},
-        {id:"galleta", emoji:"🍪", nombre:"Galletitas", precio:5, valor:12},
-        {id:"leche", emoji:"🥛", nombre:"Lechita", precio:5, valor:15},
-        {id:"fruta", emoji:"🍓", nombre:"Fresitas", precio:8, valor:18}
-    ];
+        rooms: {
+            sala: "surimundo/rooms/sala.png",
+            cocina: "surimundo/rooms/cocina.png",
+            dormitorio: "surimundo/rooms/dormitorio.png",
+            bano: "surimundo/rooms/bano.png",
+            juegos: "surimundo/rooms/juegos.png",
+            amor: "surimundo/rooms/amor.png"
+        },
 
-    const PREMIOS = [
-        {id:"besos", emoji:"😘", nombre:"20 besitos", precio:20},
-        {id:"abrazo", emoji:"🫂", nombre:"Abrazo infinito", precio:30},
-        {id:"choco", emoji:"🍫", nombre:"Un chocolate", precio:50},
-        {id:"pelicula", emoji:"🎬", nombre:"Tarde de películas", precio:80},
-        {id:"cita", emoji:"🍕", nombre:"Cita comiendo pizza", precio:100},
-        {id:"sorpresa", emoji:"🎁", nombre:"Regalo misterioso", precio:200}
-    ];
-
-    const DECORACIONES = [
-        {id:"arbol", emoji:"🎄", nombre:"Arbolito navideño", precio:40},
-        {id:"oso", emoji:"🧸", nombre:"Osito de peluche", precio:25},
-        {id:"planta", emoji:"🪴", nombre:"Plantita de amor", precio:20},
-        {id:"cuadro", emoji:"🖼️", nombre:"Nuestro retrato", precio:35},
-        {id:"estrella", emoji:"🌟", nombre:"Estrella dorada", precio:50},
-        {id:"regalo", emoji:"🎁", nombre:"Regalo decorativo", precio:30},
-        {id:"luna", emoji:"🌙", nombre:"Lamparita lunar", precio:45},
-        {id:"flores", emoji:"💐", nombre:"Flores para Tamalito", precio:30}
-    ];
-
-    const LOGROS = [
-        {id:"primero", emoji:"🌱", nombre:"Una nueva aventura", premio:10,
-            validar:s=>s.visitas>=1},
-        {id:"chef", emoji:"👨‍🍳", nombre:"Chef del amor", premio:25,
-            validar:s=>s.acciones.comer>=5},
-        {id:"besitos", emoji:"💋", nombre:"Besitos infinitos", premio:25,
-            validar:s=>s.acciones.beso>=10},
-        {id:"limpio", emoji:"🫧", nombre:"Suricatin limpito", premio:20,
-            validar:s=>s.acciones.bano>=5},
-        {id:"dormilon", emoji:"🌙", nombre:"Dulces sueños", premio:20,
-            validar:s=>s.acciones.dormir>=5},
-        {id:"decorador", emoji:"🏠", nombre:"Nuestro hogar", premio:50,
-            validar:s=>s.decoraciones.length>=4},
-        {id:"comprador", emoji:"🎁", nombre:"Coleccionista de amor", premio:30,
-            validar:s=>s.canjes.length>=3},
-        {id:"semana", emoji:"📅", nombre:"Una semanita juntos", premio:50,
-            validar:s=>s.visitas>=7},
-        {id:"nivel5", emoji:"👑", nombre:"Maestro del cariño", premio:75,
-            validar:s=>s.xp>=400},
-        {id:"navidad", emoji:"⭐", nombre:"Nuestra Navidad completa", premio:500,
-            validar:s=>s.recompensas.filter(x=>x.startsWith("regalo-")).length===24}
-    ];
-
-    /* =========================================
-       BASE DE DATOS LOCAL
-    ========================================= */
-
-    function hoy() {
-        return new Intl.DateTimeFormat("en-CA",{
-            timeZone:"America/Lima",
-            year:"numeric",
-            month:"2-digit",
-            day:"2-digit"
-        }).formatToParts(new Date())
-          .filter(p=>p.type!=="literal")
-          .reduce((o,p)=>({...o,[p.type]:p.value}),{});
-    }
-
-    function fecha() {
-        const f=hoy();
-        return `${f.year}-${f.month}-${f.day}`;
-    }
-
-    const inicial = {
-        monedas:100,
-        xp:0,
-        saciedad:75,
-        felicidad:80,
-        higiene:85,
-        energia:90,
-        carino:90,
-        visitas:0,
-        ultimaVisita:"",
-        ultimoCuidado:"",
-        ultimoCambio:Date.now(),
-        inventario:{galleta:2,leche:1,tamal:1},
-        decoraciones:[],
-        logros:[],
-        canjes:[],
-        recompensas:[],
-        historial:[],
-        acciones:{
-            comer:0,
-            beso:0,
-            bano:0,
-            dormir:0,
-            jugar:0
+        character: {
+            feliz: "surimundo/personaje/feliz.png",
+            comiendo: "surimundo/personaje/comiendo.png",
+            durmiendo: "surimundo/personaje/durmiendo.png",
+            bano: "surimundo/personaje/bano.png",
+            beso: "surimundo/personaje/beso.png",
+            jugando: "surimundo/personaje/jugando.png"
         }
     };
 
-    let estado;
+    const FALLBACK_ROOM = {
+        sala: ASSETS.pareja,
+        cocina: ASSETS.pareja,
+        dormitorio: ASSETS.dormir,
+        bano: ASSETS.pareja,
+        juegos: ASSETS.regalos,
+        amor: ASSETS.besitos
+    };
+
+    const FALLBACK_CHARACTER = {
+        feliz: ASSETS.pareja,
+        comiendo: ASSETS.regalos,
+        durmiendo: ASSETS.dormir,
+        bano: ASSETS.pareja,
+        beso: ASSETS.besitos,
+        jugando: ASSETS.abrazo
+    };
+
+    const FOODS = [
+        { id: "pizza", emoji: "🍕", name: "Pizza", price: 15, value: 26 },
+        { id: "tamal", emoji: "🫔", name: "Tamalito", price: 10, value: 22 },
+        { id: "chocolate", emoji: "🍫", name: "Chocolate", price: 12, value: 18 },
+        { id: "galleta", emoji: "🍪", name: "Galletitas", price: 5, value: 12 },
+        { id: "leche", emoji: "🥛", name: "Lechita", price: 6, value: 14 },
+        { id: "fresa", emoji: "🍓", name: "Fresitas", price: 8, value: 16 }
+    ];
+
+    const DECORATIONS = [
+        { id: "arbol", emoji: "🎄", name: "Arbolito navideño", price: 40 },
+        { id: "oso", emoji: "🧸", name: "Osito de peluche", price: 25 },
+        { id: "planta", emoji: "🪴", name: "Plantita", price: 20 },
+        { id: "cuadro", emoji: "🖼️", name: "Nuestro retrato", price: 35 },
+        { id: "estrella", emoji: "🌟", name: "Estrella dorada", price: 50 },
+        { id: "regalo", emoji: "🎁", name: "Regalo decorativo", price: 30 },
+        { id: "luna", emoji: "🌙", name: "Lamparita lunar", price: 45 },
+        { id: "flores", emoji: "💐", name: "Flores para Tamalito", price: 30 }
+    ];
+
+    const REWARDS = [
+        { id: "besos", emoji: "😘", name: "20 besitos", price: 20 },
+        { id: "abrazo", emoji: "🫂", name: "Abrazo infinito", price: 30 },
+        { id: "choco", emoji: "🍫", name: "Chocolate favorito", price: 50 },
+        { id: "pelicula", emoji: "🎬", name: "Tarde de películas", price: 80 },
+        { id: "pizza", emoji: "🍕", name: "Cita con pizza", price: 100 },
+        { id: "sorpresa", emoji: "🎁", name: "Regalo misterioso", price: 200 }
+    ];
+
+    const ACHIEVEMENTS = [
+        { id: "inicio", emoji: "🌱", name: "Primer día en Surimundo", coins: 10, test: s => s.visits >= 1 },
+        { id: "chef", emoji: "🍳", name: "Chef del amor", coins: 25, test: s => s.actions.feed >= 5 },
+        { id: "mimitos", emoji: "💋", name: "Besitos infinitos", coins: 25, test: s => s.actions.kiss >= 10 },
+        { id: "limpio", emoji: "🫧", name: "Suricatin limpito", coins: 20, test: s => s.actions.bath >= 5 },
+        { id: "dormilon", emoji: "🌙", name: "Dulces sueños", coins: 20, test: s => s.actions.sleep >= 5 },
+        { id: "decorador", emoji: "🏠", name: "Nuestro hogar", coins: 50, test: s => s.decorations.length >= 4 },
+        { id: "comprador", emoji: "🎫", name: "Coleccionista de vales", coins: 30, test: s => s.claims.length >= 3 },
+        { id: "semana", emoji: "📅", name: "Una semanita juntos", coins: 50, test: s => s.visits >= 7 },
+        { id: "nivel5", emoji: "👑", name: "Maestro del cariño", coins: 75, test: s => s.xp >= 400 },
+        { id: "navidad", emoji: "⭐", name: "Nuestra Navidad completa", coins: 500, test: s => s.rewards.filter(x => x.startsWith("gift-")).length === 24 }
+    ];
+
+    const ROOMS = {
+        sala: {
+            label: "Salita",
+            emoji: "🏠",
+            state: "feliz",
+            welcome: "¡Bienvenida a nuestra salita, mi Tamalito!"
+        },
+        cocina: {
+            label: "Cocina",
+            emoji: "🍕",
+            state: "comiendo",
+            welcome: "¿Qué comidita preparamos hoy?"
+        },
+        dormitorio: {
+            label: "Dormitorio",
+            emoji: "🛏️",
+            state: "durmiendo",
+            welcome: "Aquí descansamos juntitos."
+        },
+        bano: {
+            label: "Baño",
+            emoji: "🛁",
+            state: "bano",
+            welcome: "¡Hora de las burbujitas!"
+        },
+        juegos: {
+            label: "Juegos",
+            emoji: "🧸",
+            state: "jugando",
+            welcome: "¡Vamos a divertirnos!"
+        },
+        amor: {
+            label: "Amor",
+            emoji: "💋",
+            state: "beso",
+            welcome: "Tengo mimitos y besitos para ti."
+        }
+    };
+
+    /* =========================================================
+       UTILIDADES
+    ========================================================= */
+
+    function safePath(path) {
+        return String(path || "")
+            .split("/")
+            .map(encodeURIComponent)
+            .join("/");
+    }
+
+    function clamp(v) {
+        return Math.max(0, Math.min(100, v));
+    }
+
+    function levelOf(xp) {
+        return 1 + Math.floor(xp / 100);
+    }
+
+    function nowPeruDate() {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Lima",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).formatToParts(new Date());
+
+        const o = {};
+        parts.forEach(p => {
+            if (p.type !== "literal") o[p.type] = p.value;
+        });
+
+        return `${o.year}-${o.month}-${o.day}`;
+    }
+
+    function showHearts(n = 25) {
+        if (typeof lanzarCorazones === "function") {
+            lanzarCorazones(n);
+        }
+    }
+
+    function uid() {
+        return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    /* =========================================================
+       ESTADO
+    ========================================================= */
+
+    const initialState = {
+        coins: 100,
+        xp: 0,
+        hunger: 76,
+        happiness: 84,
+        hygiene: 85,
+        energy: 90,
+        love: 88,
+
+        visits: 0,
+        lastVisit: "",
+        lastCare: "",
+        lastDecay: Date.now(),
+
+        room: "sala",
+        charState: "feliz",
+        message: "¡Hola, mi Tamalito! Te estaba esperando.",
+
+        inventory: {
+            galleta: 2,
+            leche: 1,
+            tamal: 1
+        },
+
+        decorations: [],
+        achievements: [],
+        claims: [],
+        rewards: [],
+        history: [],
+
+        actions: {
+            feed: 0,
+            kiss: 0,
+            bath: 0,
+            sleep: 0,
+            play: 0,
+            pet: 0
+        }
+    };
+
+    let state;
 
     try {
-        const guardado = JSON.parse(
-            localStorage.getItem(CLAVE) || "null"
-        );
-
-        estado = guardado
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        state = raw
             ? {
-                ...inicial,
-                ...guardado,
-                acciones:{
-                    ...inicial.acciones,
-                    ...guardado.acciones
-                }
+                ...initialState,
+                ...raw,
+                inventory: { ...initialState.inventory, ...(raw.inventory || {}) },
+                actions: { ...initialState.actions, ...(raw.actions || {}) }
             }
-            : inicial;
-
+            : { ...initialState };
     } catch {
-        estado = inicial;
+        state = { ...initialState };
     }
 
-    let errorGuardado = false;
-
-    function guardar() {
+    function save() {
         try {
-            localStorage.setItem(
-                CLAVE,
-                JSON.stringify(estado)
-            );
-            errorGuardado = false;
-        } catch {
-            errorGuardado = true;
-        }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
     }
 
-    function limitar(v) {
-        return Math.max(0,Math.min(100,v));
-    }
-
-    function nivel() {
-        return 1+Math.floor(estado.xp/100);
-    }
-
-    function registrar(texto) {
-        estado.historial.unshift({
-            texto,
-            fecha:new Date().toISOString()
+    function logMovement(text) {
+        state.history.unshift({
+            id: uid(),
+            text,
+            at: new Date().toISOString()
         });
-
-        estado.historial =
-            estado.historial.slice(0,100);
+        state.history = state.history.slice(0, 100);
     }
 
-    function ganar(cantidad,motivo,id) {
-
-        if(id && estado.recompensas.includes(id)){
-            return false;
-        }
-
-        if(id) estado.recompensas.push(id);
-
-        estado.monedas += cantidad;
-
-        registrar(`+${cantidad} SC · ${motivo}`);
-
-        guardar();
-
+    function gainCoins(amount, reason, rewardId) {
+        if (rewardId && state.rewards.includes(rewardId)) return false;
+        if (rewardId) state.rewards.push(rewardId);
+        state.coins += amount;
+        logMovement(`+${amount} SC · ${reason}`);
+        save();
         return true;
     }
 
-    function gastar(cantidad,motivo) {
-
-        if(estado.monedas<cantidad){
-            return false;
-        }
-
-        estado.monedas-=cantidad;
-
-        registrar(`-${cantidad} SC · ${motivo}`);
-
-        guardar();
-
+    function spendCoins(amount, reason) {
+        if (state.coins < amount) return false;
+        state.coins -= amount;
+        logMovement(`-${amount} SC · ${reason}`);
+        save();
         return true;
     }
 
-    function comprobarLogros() {
+    function dailyDecay() {
+        const hours = Math.floor((Date.now() - state.lastDecay) / 3600000);
+        if (hours < 1) return;
 
-        LOGROS.forEach(logro=>{
+        const step = Math.min(hours, 24);
 
-            if(
-                !estado.logros.includes(logro.id)
-                && logro.validar(estado)
-            ){
+        state.hunger = Math.max(35, state.hunger - step * 2);
+        state.hygiene = Math.max(40, state.hygiene - step * 1);
+        state.happiness = Math.max(48, state.happiness - step * 1);
+        state.energy = Math.max(45, state.energy - step * 1);
 
-                estado.logros.push(logro.id);
-
-                ganar(
-                    logro.premio,
-                    `Logro: ${logro.nombre}`,
-                    `logro-${logro.id}`
-                );
-            }
-
-        });
-
-        guardar();
+        state.lastDecay = Date.now();
+        save();
     }
 
-    /* =========================================
-       SINCRONIZAR CON CALENDARIO EXISTENTE
-    ========================================= */
+    function rewardDailyVisit() {
+        const today = nowPeruDate();
 
-    function sincronizar() {
+        if (state.lastVisit !== today) {
+            state.lastVisit = today;
+            state.visits += 1;
+            gainCoins(5, "Visita diaria", `visit-${today}`);
+        }
 
-        if(typeof estaAbierto==="function"){
+        if (today === "2026-12-14") {
+            gainCoins(100, "Nuestro aniversario", "anniversary-2026-12-14");
+        }
+    }
 
-            for(let dia=1;dia<=24;dia++){
-
-                if(estaAbierto(dia)){
-
-                    ganar(
-                        10,
-                        `Regalo del día ${dia}`,
-                        `regalo-${dia}`
-                    );
+    function syncCalendarRewards() {
+        if (typeof estaAbierto === "function") {
+            for (let day = 1; day <= 24; day++) {
+                if (estaAbierto(day)) {
+                    gainCoins(10, `Regalo del día ${day}`, `gift-${day}`);
                 }
             }
         }
 
         try {
-
-            const premios=JSON.parse(
-                localStorage.getItem(
-                    "tamalito-premios-2026"
-                )||"[]"
-            );
-
-            if(Array.isArray(premios)){
-
-                premios.forEach(p=>{
-
-                    const dia=Number(p.dia);
-
-                    if(
-                        Number.isInteger(dia)
-                        && dia>=1
-                        && dia<=24
-                        && typeof estaAbierto==="function"
-                        && estaAbierto(dia)
-                    ){
-                        ganar(
-                            30,
-                            `Minijuego del día ${dia}`,
-                            `juego-${dia}`
-                        );
+            const prizes = JSON.parse(localStorage.getItem("tamalito-premios-2026") || "[]");
+            if (Array.isArray(prizes)) {
+                prizes.forEach(item => {
+                    const day = Number(item.dia);
+                    if (day >= 1 && day <= 24) {
+                        gainCoins(30, `Minijuego del día ${day}`, `game-${day}`);
                     }
-
                 });
             }
-
         } catch {}
-
-        if(estado.ultimaVisita!==fecha()){
-
-            estado.ultimaVisita=fecha();
-
-            estado.visitas++;
-
-            ganar(
-                5,
-                "Visita diaria",
-                `visita-${fecha()}`
-            );
-        }
-
-        if(fecha()==="2026-12-14"){
-
-            ganar(
-                100,
-                "Nuestro aniversario",
-                "aniversario-diciembre"
-            );
-        }
-
-        comprobarLogros();
     }
 
-    /* =========================================
-       EVOLUCION SUAVE DE LA MASCOTA
-    ========================================= */
-
-    function actualizarNecesidades(){
-
-        const horas=Math.max(
-            0,
-            (Date.now()-estado.ultimoCambio)/3600000
-        );
-
-        if(horas<1) return;
-
-        const tiempo=Math.min(
-            24,
-            Math.floor(horas)
-        );
-
-        estado.saciedad=Math.max(
-            35,
-            estado.saciedad-tiempo*2
-        );
-
-        estado.higiene=Math.max(
-            40,
-            estado.higiene-tiempo
-        );
-
-        estado.felicidad=Math.max(
-            50,
-            estado.felicidad-tiempo
-        );
-
-        estado.ultimoCambio=Date.now();
-
-        guardar();
+    function unlockAchievements() {
+        ACHIEVEMENTS.forEach(a => {
+            if (!state.achievements.includes(a.id) && a.test(state)) {
+                state.achievements.push(a.id);
+                gainCoins(a.coins, `Logro: ${a.name}`, `achievement-${a.id}`);
+            }
+        });
+        save();
     }
 
-    function premiarCuidado(){
-
-        if(estado.ultimoCuidado!==fecha()){
-
-            estado.ultimoCuidado=fecha();
-
-            ganar(
-                10,
-                "Cuidaste a Suricatin",
-                `cuidado-${fecha()}`
-            );
+    function careReward() {
+        const today = nowPeruDate();
+        if (state.lastCare !== today) {
+            state.lastCare = today;
+            gainCoins(10, "Cuidaste a Suricatin", `care-${today}`);
         }
     }
 
-    /* =========================================
-       DISEÑO PREMIUM
-    ========================================= */
+    function bootstrapRewards() {
+        syncCalendarRewards();
+        rewardDailyVisit();
+        dailyDecay();
+        unlockAchievements();
+    }
 
-    const css=document.createElement("style");
+    /* =========================================================
+       CSS
+    ========================================================= */
 
-    css.textContent=`
-
-        .sm-app{
+    const style = document.createElement("style");
+    style.textContent = `
+        .sw-entry{
+            max-width:1100px;
+            margin:18px auto;
+            padding:22px;
+            border:2px solid #c8a860;
+            border-radius:22px;
+            background:linear-gradient(135deg,#284932,#173025);
+            color:#f5e7cf;
+            text-align:center;
+            box-shadow:0 10px 30px #0003;
+        }
+        .sw-entry h2{
+            margin:10px 0;
+            color:#efd39a;
+            font-family:Georgia,serif;
+            font-size:clamp(26px,5vw,40px);
+        }
+        .sw-btn{
+            border:1px solid #d2b472;
+            background:#a62c22;
+            color:#fff1d7;
+            border-radius:24px;
+            padding:11px 16px;
+            font-family:inherit;
+            cursor:pointer;
+            margin:5px;
+        }
+        .sw-app{
             position:fixed;
             inset:0;
-            z-index:30000;
-            background:#14291f;
-            color:#f5e6ce;
-            overflow-y:auto;
+            z-index:35000;
+            background:#13271d;
+            color:#f5e7cf;
+            overflow:auto;
             font-family:Georgia,serif;
         }
+        .sw-app *{ box-sizing:border-box; }
 
-        .sm-app *{
-            box-sizing:border-box;
-        }
-
-        .sm-header{
+        .sw-top{
             position:sticky;
             top:0;
-            z-index:10;
-            background:#203b2df5;
-            border-bottom:1px solid #bda166;
-            padding:14px;
+            z-index:20;
             display:flex;
-            align-items:center;
             gap:12px;
+            align-items:center;
+            padding:12px 14px;
+            border-bottom:1px solid #b99652;
+            background:#20372af2;
+            backdrop-filter:blur(10px);
         }
-
-        .sm-header-info{
+        .sw-top-title{
             flex:1;
         }
-
-        .sm-header h2{
-            color:#f4d391;
-            font-size:20px;
+        .sw-top-title h2{
             margin:0;
+            font-size:20px;
+            color:#efd396;
         }
-
-        .sm-header small{
+        .sw-top-title small{
             font-size:11px;
         }
-
-        .sm-saldo{
-            background:#e6c67f;
-            color:#68471e;
+        .sw-pill{
             padding:10px 14px;
-            border-radius:25px;
+            border-radius:999px;
+            background:#ecd08e;
+            color:#6d4b21;
             font-weight:bold;
             white-space:nowrap;
+            font-size:13px;
         }
-
-        .sm-cerrar{
-            border:1px solid #d4b879;
+        .sw-close{
+            width:38px;
+            height:38px;
+            border-radius:50%;
             background:transparent;
             color:#fff;
-            border-radius:50%;
-            width:36px;
-            height:36px;
-            cursor:pointer;
+            border:1px solid #d8bd88;
             font-size:22px;
+            cursor:pointer;
         }
 
-        .sm-contenido{
-            max-width:1050px;
+        .sw-main{
+            max-width:1180px;
             margin:auto;
-            padding:22px 15px 110px;
+            padding:18px 14px 110px;
         }
 
-        .sm-menu{
-            position:sticky;
-            bottom:0;
-            z-index:10;
-            background:#203b2df8;
-            border-top:1px solid #c3a466;
-            padding:12px 8px;
+        .sw-tabs{
             display:flex;
+            gap:8px;
+            flex-wrap:wrap;
             justify-content:center;
-            gap:5px;
-            overflow:auto;
+            margin-bottom:16px;
         }
-
-        .sm-menu button{
-            min-width:65px;
-            border:0;
-            background:transparent;
-            color:#f4e5c5;
-            border-radius:12px;
-            padding:10px 9px;
+        .sw-tab{
+            border:1px solid #d0b276;
+            background:#ffffff0d;
+            color:#f5e7cf;
+            border-radius:18px;
+            padding:10px 12px;
             cursor:pointer;
             font-family:inherit;
-            font-size:11px;
+            font-size:13px;
+        }
+        .sw-tab.active{
+            background:#a62d22;
         }
 
-        .sm-menu button span{
-            display:block;
-            font-size:22px;
-            margin-bottom:4px;
+        .sw-room-tabs{
+            display:flex;
+            gap:8px;
+            flex-wrap:wrap;
+            justify-content:center;
+            margin-bottom:14px;
+        }
+        .sw-room{
+            border:1px solid #d0b276;
+            background:#ffffff0d;
+            color:#f5e7cf;
+            border-radius:18px;
+            padding:10px 12px;
+            cursor:pointer;
+            font-family:inherit;
+            font-size:13px;
+        }
+        .sw-room.active{
+            background:#7f2c23;
         }
 
-        .sm-menu button.activo{
-            background:#9e3025;
-        }
-
-        .sm-hero{
-            border:1px solid #c7a568;
-            background:linear-gradient(
-                145deg,#34513b,#213426
-            );
-            border-radius:22px;
-            padding:20px;
-            text-align:center;
+        .sw-stage-card{
+            border:2px solid #caa75b;
+            border-radius:24px;
+            overflow:hidden;
+            background:#26392d;
+            box-shadow:0 10px 25px #0003;
             margin-bottom:18px;
         }
-
-        .sm-hero h1{
-            color:#f1d290;
-            font-size:clamp(25px,5vw,42px);
-            margin:10px 0;
-        }
-
-        .sm-habitacion{
+        .sw-stage{
             position:relative;
-            border:3px double #c6a567;
-            border-radius:22px;
+            min-height:420px;
+            background:#dcc7a4;
             overflow:hidden;
-            background:#bda27d;
-            min-height:300px;
-            margin:15px 0;
         }
-
-        .sm-habitacion img{
-            width:100%;
-            height:clamp(270px,45vw,430px);
-            object-fit:contain;
-            display:block;
-            background:#e9d9bc;
-        }
-
-        .sm-habitacion.animar img{
-            animation:sm-saltar .65s ease;
-        }
-
-        @keyframes sm-saltar{
-            0%,100%{transform:translateY(0)}
-            40%{transform:translateY(-12px) scale(1.03)}
-        }
-
-        .sm-ambiente{
+        .sw-stage-bg{
             position:absolute;
-            top:12px;
-            left:12px;
+            inset:0;
+            width:100%;
+            height:100%;
+            object-fit:cover;
+            background:#e8dcc8;
+        }
+        .sw-stage-overlay{
+            position:absolute;
+            inset:0;
+            background:linear-gradient(to bottom,transparent 40%, rgba(0,0,0,.14));
+            pointer-events:none;
+        }
+        .sw-room-label{
+            position:absolute;
+            top:14px;
+            left:14px;
+            background:#1a3626e6;
+            color:#fff2d8;
+            border-radius:18px;
             padding:8px 12px;
-            color:#fff;
-            border-radius:15px;
-            background:#193724dd;
             font-size:12px;
+            z-index:3;
         }
-
-        .sm-decoracion{
+        .sw-character{
+            position:absolute;
+            left:50%;
+            bottom:18px;
+            transform:translateX(-50%);
+            width:min(300px,68%);
+            max-height:74%;
+            object-fit:contain;
+            z-index:2;
+            filter:drop-shadow(0 10px 12px rgba(0,0,0,.25));
+        }
+        .sw-character.animate{
+            animation:swBounce .6s ease;
+        }
+        @keyframes swBounce{
+            0%,100%{ transform:translateX(-50%) translateY(0); }
+            50%{ transform:translateX(-50%) translateY(-10px) scale(1.03); }
+        }
+        .sw-decor-row{
             display:flex;
-            gap:10px;
-            justify-content:center;
             flex-wrap:wrap;
-            background:#423423;
-            padding:14px;
-            font-size:30px;
+            gap:8px;
+            justify-content:center;
+            padding:12px;
+            background:#3e3327;
+            font-size:28px;
+            min-height:58px;
         }
-
-        .sm-dialogo{
-            position:relative;
+        .sw-dialog{
             background:#f5e5c8;
-            color:#7c3226;
-            border:1px solid #d8b77a;
-            border-radius:16px;
-            padding:17px;
-            line-height:1.6;
-            min-height:65px;
-            margin:15px 0;
+            color:#7a3024;
+            border:1px solid #d4b377;
+            border-radius:18px;
+            padding:16px;
+            margin:16px 0;
             font-size:17px;
+            line-height:1.6;
         }
 
-        .sm-grid{
+        .sw-grid{
             display:grid;
             grid-template-columns:repeat(3,1fr);
             gap:12px;
         }
-
-        .sm-item{
-            padding:17px 12px;
-            background:#f6e7cd;
-            border:1px solid #d6b77a;
-            border-radius:17px;
-            color:#773025;
+        .sw-card{
+            background:#f7ead3;
+            color:#7b2f23;
+            border:1px solid #d7b979;
+            border-radius:18px;
+            padding:16px 12px;
             text-align:center;
         }
-
-        .sm-item h3{
+        .sw-card h3{
+            margin:10px 0 8px;
             font-size:17px;
-            margin:10px 0;
         }
-
-        .sm-emoji{
-            font-size:43px;
+        .sw-card p{
+            font-size:13px;
+            line-height:1.5;
+            margin:6px 0;
+        }
+        .sw-emoji{
             display:block;
+            font-size:40px;
             margin:8px 0;
         }
 
-        .sm-item p{
-            font-size:13px;
-            line-height:1.5;
-        }
-
-        .sm-btn{
-            border:1px solid #d3b777;
-            background:#a92e23;
-            color:#fff0d4;
-            padding:11px 16px;
-            border-radius:22px;
-            font-family:inherit;
-            cursor:pointer;
-            font-size:13px;
-            margin:4px;
-        }
-
-        .sm-btn:disabled{
-            opacity:.5;
-            cursor:not-allowed;
-        }
-
-        .sm-stats{
+        .sw-stats{
             display:grid;
             grid-template-columns:repeat(2,1fr);
             gap:10px;
-            margin:20px 0;
+            margin:18px 0;
         }
-
-        .sm-stat{
-            background:#ffffff0a;
-            padding:12px;
-            border-radius:13px;
-            border:1px solid #b59a6333;
+        .sw-stat{
+            background:#ffffff0b;
+            border:1px solid #ffffff16;
+            border-radius:14px;
+            padding:11px;
         }
-
-        .sm-stat-label{
+        .sw-stat-top{
             display:flex;
             justify-content:space-between;
             font-size:12px;
             margin-bottom:8px;
         }
-
-        .sm-barra{
+        .sw-bar{
             height:8px;
-            background:#ffffff20;
-            border-radius:20px;
+            border-radius:999px;
+            background:#ffffff23;
             overflow:hidden;
         }
-
-        .sm-barra div{
+        .sw-bar > div{
             height:100%;
-            border-radius:20px;
-            background:#d6bc77;
+            background:#dcc27f;
+            border-radius:999px;
         }
 
-        .sm-titulo{
-            font-size:27px;
-            color:#efd294;
+        .sw-title{
             text-align:center;
-            margin:18px 0;
+            color:#eed194;
+            font-size:28px;
+            margin:14px 0;
         }
 
-        .sm-toast{
+        .sw-history-item{
+            background:#ffffff0d;
+            border:1px solid #ffffff14;
+            border-radius:14px;
+            padding:12px;
+            margin:8px 0;
+        }
+
+        .sw-ach.locked{
+            opacity:.45;
+        }
+        .sw-ach.unlocked{
+            background:linear-gradient(#fff1cb,#e0c07d);
+        }
+
+        .sw-toast{
             position:fixed;
-            bottom:100px;
             left:50%;
+            bottom:95px;
             transform:translateX(-50%);
-            max-width:90%;
+            background:#f2d89f;
+            color:#722d23;
             padding:14px 20px;
-            background:#f1d89f;
-            color:#702b23;
             border-radius:16px;
-            box-shadow:0 8px 30px #0005;
-            z-index:31000;
+            box-shadow:0 10px 25px #0004;
+            z-index:36000;
+            max-width:90%;
             text-align:center;
             font-weight:bold;
         }
 
-        .sm-logro{
-            opacity:.48;
+        .sw-menu{
+            position:sticky;
+            bottom:0;
+            z-index:15;
+            display:flex;
+            justify-content:center;
+            gap:6px;
+            overflow:auto;
+            padding:10px 8px;
+            border-top:1px solid #c7a866;
+            background:#20372af0;
+            backdrop-filter:blur(8px);
+        }
+        .sw-menu button{
+            min-width:66px;
+            padding:9px 8px;
+            border:0;
+            background:transparent;
+            color:#f4e7cf;
+            border-radius:14px;
+            cursor:pointer;
+            font-family:inherit;
+            font-size:11px;
+        }
+        .sw-menu button.active{
+            background:#a42d22;
+        }
+        .sw-menu button span{
+            display:block;
+            font-size:20px;
+            margin-bottom:4px;
         }
 
-        .sm-logro.desbloqueado{
-            opacity:1;
-            background:linear-gradient(
-                #fff0c8,#dfc17e
-            );
+        .sw-subactions{
+            display:flex;
+            gap:10px;
+            flex-wrap:wrap;
+            justify-content:center;
+            margin:12px 0;
         }
 
-        .sm-historial{
-            padding:13px;
-            margin:8px 0;
-            background:#ffffff09;
-            border-radius:12px;
-            border:1px solid #ffffff12;
-        }
-
-        .sm-entrada{
-            max-width:1100px;
-            margin:18px auto;
-            padding:20px;
-            background:linear-gradient(
-                120deg,#284b33,#162c20
-            );
-            border:2px solid #c6a15b;
-            color:#f5e7cc;
-            border-radius:20px;
+        .sw-mini-note{
             text-align:center;
+            color:#e7cd96;
+            font-size:12px;
+            margin-top:8px;
         }
 
-        .sm-entrada h2{
-            color:#efd194;
-            font-family:Georgia,serif;
-        }
-
-        .sm-particula{
-            position:absolute;
-            bottom:30%;
-            pointer-events:none;
-            font-size:30px;
-            z-index:5;
-            animation:sm-flotar 1.7s ease-out forwards;
-        }
-
-        @keyframes sm-flotar{
-            to{
-                transform:translateY(-150px) scale(1.5);
-                opacity:0;
-            }
-        }
-
-        @media(max-width:650px){
-
-            .sm-grid{
+        @media(max-width:780px){
+            .sw-grid{
                 grid-template-columns:repeat(2,1fr);
                 gap:8px;
             }
-
-            .sm-item{
-                padding:12px 7px;
+            .sw-stage{
+                min-height:320px;
             }
-
-            .sm-header{
-                gap:6px;
+            .sw-character{
+                width:min(250px,72%);
+            }
+            .sw-stats{
+                grid-template-columns:1fr;
+            }
+            .sw-top{
+                gap:8px;
                 padding:10px;
             }
-
-            .sm-header h2{
-                font-size:16px;
+            .sw-top-title h2{
+                font-size:17px;
             }
-
-            .sm-saldo{
+            .sw-pill{
+                padding:8px 10px;
                 font-size:12px;
-                padding:9px;
             }
-
-            .sm-menu{
-                justify-content:space-between;
-            }
-
-            .sm-menu button{
-                min-width:52px;
-                font-size:10px;
-                padding:8px 5px;
-            }
-
-            .sm-entrada{
+            .sw-entry{
                 margin:15px 10px;
+                padding:18px 12px;
             }
         }
 
         @media(prefers-reduced-motion:reduce){
-            .sm-habitacion img,
-            .sm-particula{
-                animation:none!important;
+            .sw-character.animate{
+                animation:none;
             }
         }
-
     `;
+    document.head.appendChild(style);
 
-    document.head.appendChild(css);
+    /* =========================================================
+       UI
+    ========================================================= */
 
-    /* =========================================
-       INTERFAZ DEL MUNDO
-    ========================================= */
+    let app = null;
+    let main = null;
+    let currentPage = "casita";
+    let currentRoom = state.room || "sala";
+    let previousOverflow = "";
+    let toastTimer = null;
 
-    let app=null;
-    let contenido=null;
-    let pagina="casa";
-    let habitacion="sala";
-    let mensaje="¡Hola, mi Tamalito! Te estaba esperando.";
-    let overflowAnterior="";
-    let temporizadorToast;
+    function showToast(text) {
+        document.querySelector(".sw-toast")?.remove();
+        clearTimeout(toastTimer);
 
-    const HABITACIONES={
-        sala:{nombre:"Nuestra salita",imagen:IMG.pareja},
-        cocina:{nombre:"Cocina de Suricatin",imagen:IMG.pareja},
-        dormitorio:{nombre:"Dulces sueños",imagen:IMG.dormir},
-        bano:{nombre:"Nuestro bañito",imagen:IMG.pareja},
-        juegos:{nombre:"Cuarto de juegos",imagen:IMG.regalos},
-        amor:{nombre:"Rincón de los mimitos",imagen:IMG.besitos}
-    };
+        const el = document.createElement("div");
+        el.className = "sw-toast";
+        el.textContent = text;
+        document.body.appendChild(el);
 
-    function aviso(texto){
-
-        document.querySelector(".sm-toast")?.remove();
-
-        clearTimeout(temporizadorToast);
-
-        const toast=document.createElement("div");
-
-        toast.className="sm-toast";
-
-        toast.textContent=texto;
-
-        toast.setAttribute("role","status");
-
-        document.body.appendChild(toast);
-
-        temporizadorToast=setTimeout(
-            ()=>toast.remove(),3000
-        );
+        toastTimer = setTimeout(() => el.remove(), 2800);
     }
 
-    function actualizarSaldo(){
+    function particleAction(emoji = "❤️") {
+        showToast(`${emoji} ${state.message}`);
+        const stageChar = app?.querySelector(".sw-character");
+        if (!stageChar) return;
 
-        if(app){
-
-            app.querySelector(".sm-saldo")
-                .textContent=`🪙 ${estado.monedas} SC`;
-
-            app.querySelector(".sm-nivel")
-                .textContent=`Nivel ${nivel()} · ${estado.xp} XP`;
-        }
-
-        const saldo=document.getElementById(
-            "smSaldoEntrada"
-        );
-
-        if(saldo){
-            saldo.textContent=estado.monedas;
-        }
+        stageChar.classList.remove("animate");
+        void stageChar.offsetWidth;
+        stageChar.classList.add("animate");
     }
 
-    function imagenRuta(ruta){
-        return ruta.split("/")
-            .map(encodeURIComponent)
-            .join("/");
+    function currentRoomData() {
+        return ROOMS[currentRoom] || ROOMS.sala;
     }
 
-    function particulas(emoji){
-
-        const cuarto=app?.querySelector(
-            ".sm-habitacion"
-        );
-
-        if(!cuarto)return;
-
-        cuarto.classList.remove("animar");
-
-        void cuarto.offsetWidth;
-
-        cuarto.classList.add("animar");
-
-        for(let i=0;i<12;i++){
-
-            const p=document.createElement("span");
-
-            p.className="sm-particula";
-
-            p.textContent=emoji;
-
-            p.style.left=`${5+Math.random()*85}%`;
-
-            p.style.animationDelay=
-                `${Math.random()*.4}s`;
-
-            cuarto.appendChild(p);
-
-            setTimeout(()=>p.remove(),2200);
-        }
+    function currentCharacterPath() {
+        const key = state.charState || currentRoomData().state;
+        return safePath(ASSETS.character[key] || FALLBACK_CHARACTER[key] || ASSETS.pareja);
     }
 
-    function cuidar(tipo){
-
-        let emoji="❤️";
-
-        switch(tipo){
-
-            case "beso":
-
-                if(estado.carino>=100){
-                    aviso("¡Suricatin está llenito de amor!");
-                    return;
-                }
-
-                estado.carino=limitar(estado.carino+15);
-                estado.felicidad=limitar(estado.felicidad+8);
-                estado.acciones.beso++;
-
-                mensaje="¡Muak, muak! Te amo, mi Tamalito.";
-
-                habitacion="amor";
-
-                emoji="💋";
-
-                break;
-
-            case "bano":
-
-                if(estado.higiene>=100){
-                    aviso("Suricatin ya está limpito.");
-                    return;
-                }
-
-                estado.higiene=limitar(estado.higiene+25);
-                estado.acciones.bano++;
-
-                mensaje="¡Burbujitas! Ahora huelo muy rico.";
-
-                habitacion="bano";
-
-                emoji="🫧";
-
-                break;
-
-            case "dormir":
-
-                if(estado.energia>=100){
-                    aviso("¡Ya descansé muchísimo!");
-                    return;
-                }
-
-                estado.energia=limitar(estado.energia+30);
-                estado.acciones.dormir++;
-
-                mensaje="Zzz... soñando con mi Tamalito.";
-
-                habitacion="dormitorio";
-
-                emoji="💤";
-
-                break;
-
-            case "jugar":
-
-                if(estado.energia<10){
-                    aviso("Primero déjame descansar.");
-                    return;
-                }
-
-                if(estado.felicidad>=100){
-                    aviso("¡Estoy demasiado feliz!");
-                    return;
-                }
-
-                estado.energia=limitar(estado.energia-10);
-                estado.felicidad=limitar(estado.felicidad+20);
-                estado.carino=limitar(estado.carino+5);
-                estado.acciones.jugar++;
-
-                mensaje="¡Yupi! Me encanta jugar contigo.";
-
-                habitacion="juegos";
-
-                emoji="🎉";
-
-                break;
-        }
-
-        estado.xp+=5;
-
-        premiarCuidado();
-
-        comprobarLogros();
-
-        guardar();
-
-        mostrar();
-
-        particulas(emoji);
+    function currentRoomBackground() {
+        return safePath(ASSETS.rooms[currentRoom] || FALLBACK_ROOM[currentRoom] || ASSETS.portada);
     }
 
-    function comprarComida(id){
+    function setMessage(text) {
+        state.message = text;
+        save();
+    }
 
-        const comida=ALIMENTOS.find(
-            a=>a.id===id
-        );
+    function updateTopInfo() {
+        if (!app) return;
 
-        if(!comida)return;
+        const coinEl = app.querySelector(".sw-pill.coins");
+        const levelEl = app.querySelector(".sw-pill.level");
 
-        if(!gastar(comida.precio,comida.nombre)){
+        if (coinEl) coinEl.textContent = `🪙 ${state.coins} SC`;
+        if (levelEl) levelEl.textContent = `⭐ Nivel ${levelOf(state.xp)} · ${state.xp} XP`;
 
-            aviso("Necesitas más Suricoins.");
+        const entryCoins = document.getElementById("swEntryCoins");
+        if (entryCoins) entryCoins.textContent = state.coins;
+    }
 
+    /* =========================================================
+       ACCIONES DE CUIDADO
+    ========================================================= */
+
+    function giveXP(amount) {
+        state.xp += amount;
+    }
+
+    function performPet() {
+        state.charState = "feliz";
+        state.happiness = clamp(state.happiness + 12);
+        state.love = clamp(state.love + 8);
+        state.actions.pet += 1;
+        currentRoom = "sala";
+        setMessage("¡Me encantan tus mimitos, mi Tamalito!");
+        careReward();
+        giveXP(5);
+        unlockAchievements();
+        save();
+        render();
+        particleAction("❤️");
+    }
+
+    function performKiss() {
+        state.charState = "beso";
+        state.happiness = clamp(state.happiness + 10);
+        state.love = clamp(state.love + 15);
+        state.actions.kiss += 1;
+        currentRoom = "amor";
+        setMessage("¡Muak, muak! Besitos para ti.");
+        careReward();
+        giveXP(5);
+        unlockAchievements();
+        save();
+        render();
+        showHearts(25);
+        particleAction("💋");
+    }
+
+    function performPlay() {
+        if (state.energy < 10) {
+            showToast("⚡ Primero deja que Suricatin descanse un poquito.");
             return;
         }
 
-        estado.inventario[id]=
-            (estado.inventario[id]||0)+1;
-
-        guardar();
-
-        mostrar();
-
-        aviso(`${comida.emoji} Guardado en tu alacena.`);
+        state.charState = "jugando";
+        state.energy = clamp(state.energy - 10);
+        state.happiness = clamp(state.happiness + 18);
+        state.love = clamp(state.love + 5);
+        state.actions.play += 1;
+        currentRoom = "juegos";
+        setMessage("¡Yupi! Quiero seguir jugando contigo.");
+        careReward();
+        giveXP(7);
+        unlockAchievements();
+        save();
+        render();
+        particleAction("🎉");
     }
 
-    function alimentar(id){
+    function performBath() {
+        state.charState = "bano";
+        state.hygiene = clamp(state.hygiene + 26);
+        state.happiness = clamp(state.happiness + 6);
+        state.actions.bath += 1;
+        currentRoom = "bano";
+        setMessage("¡Burbujitas! Ahora quedé limpito y feliz.");
+        careReward();
+        giveXP(6);
+        unlockAchievements();
+        save();
+        render();
+        particleAction("🫧");
+    }
 
-        const comida=ALIMENTOS.find(
-            a=>a.id===id
-        );
+    function performSleep() {
+        state.charState = "durmiendo";
+        state.energy = clamp(state.energy + 30);
+        state.happiness = clamp(state.happiness + 4);
+        state.actions.sleep += 1;
+        currentRoom = "dormitorio";
+        setMessage("Zzz... estoy soñando contigo.");
+        careReward();
+        giveXP(6);
+        unlockAchievements();
+        save();
+        render();
+        particleAction("💤");
+    }
 
-        if(!comida)return;
+    function buyFood(foodId) {
+        const food = FOODS.find(f => f.id === foodId);
+        if (!food) return;
 
-        if(!estado.inventario[id]){
-
-            aviso("Primero compra este alimento.");
-
+        if (!spendCoins(food.price, food.name)) {
+            showToast("🪙 No tienes suficientes Suricoins.");
             return;
         }
 
-        if(estado.saciedad>=100){
+        state.inventory[food.id] = (state.inventory[food.id] || 0) + 1;
+        save();
+        render();
+        showToast(`${food.emoji} Compraste ${food.name}.`);
+    }
 
-            aviso("¡Mi pancita ya está llenita!");
+    function feed(foodId) {
+        const food = FOODS.find(f => f.id === foodId);
+        if (!food) return;
 
+        if ((state.inventory[food.id] || 0) < 1) {
+            showToast("🍽️ Primero compra esa comidita.");
             return;
         }
 
-        estado.inventario[id]--;
+        if (state.hunger >= 100) {
+            showToast("🍕 Suricatin ya está llenito.");
+            return;
+        }
 
-        estado.saciedad=limitar(
-            estado.saciedad+comida.valor
-        );
-
-        estado.felicidad=limitar(
-            estado.felicidad+5
-        );
-
-        estado.acciones.comer++;
-
-        estado.xp+=5;
-
-        mensaje=`¡Ñam, ñam! Gracias por mi ${comida.nombre.toLowerCase()}, mi amor.`;
-
-        habitacion="cocina";
-
-        premiarCuidado();
-
-        comprobarLogros();
-
-        guardar();
-
-        mostrar();
-
-        particulas(comida.emoji);
-
-        aviso("¡Suricatin comió feliz!");
+        state.inventory[food.id] -= 1;
+        state.charState = "comiendo";
+        state.hunger = clamp(state.hunger + food.value);
+        state.happiness = clamp(state.happiness + 5);
+        state.actions.feed += 1;
+        currentRoom = "cocina";
+        setMessage(`¡Ñam ñam! Gracias por mi ${food.name.toLowerCase()}, mi amor.`);
+        careReward();
+        giveXP(7);
+        unlockAchievements();
+        save();
+        render();
+        particleAction(food.emoji);
     }
 
-    /* =========================================
-       HABITACIONES
-    ========================================= */
+    function buyDecoration(id) {
+        const deco = DECORATIONS.find(d => d.id === id);
+        if (!deco) return;
 
-    function barra(nombre,valor){
+        if (state.decorations.includes(id)) {
+            showToast("🏠 Ya tienes esa decoración.");
+            return;
+        }
+
+        if (!spendCoins(deco.price, deco.name)) {
+            showToast("🪙 No alcanzan las monedas.");
+            return;
+        }
+
+        state.decorations.push(id);
+        giveXP(10);
+        unlockAchievements();
+        save();
+        render();
+        showToast(`${deco.emoji} Nueva decoración para nuestra casita.`);
+    }
+
+    function claimReward(id) {
+        const item = REWARDS.find(r => r.id === id);
+        if (!item) return;
+
+        if (!spendCoins(item.price, item.name)) {
+            showToast("🪙 No tienes suficientes Suricoins.");
+            return;
+        }
+
+        state.claims.unshift({
+            id: uid(),
+            emoji: item.emoji,
+            name: item.name,
+            price: item.price,
+            date: nowPeruDate()
+        });
+
+        unlockAchievements();
+        save();
+        render();
+        showToast(`🎫 Guardaste el vale: ${item.name}`);
+    }
+
+    /* =========================================================
+       RENDER
+    ========================================================= */
+
+    function statBar(label, value, icon) {
+        return `
+            <div class="sw-stat">
+                <div class="sw-stat-top">
+                    <span>${icon} ${label}</span>
+                    <strong>${value}%</strong>
+                </div>
+                <div class="sw-bar">
+                    <div style="width:${value}%"></div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderStats() {
+        return `
+            <div class="sw-stats">
+                ${statBar("Saciedad", state.hunger, "🍕")}
+                ${statBar("Felicidad", state.happiness, "😊")}
+                ${statBar("Higiene", state.hygiene, "🫧")}
+                ${statBar("Energía", state.energy, "⚡")}
+                ${statBar("Cariño", state.love, "❤️")}
+                ${statBar("Experiencia", state.xp % 100, "⭐")}
+            </div>
+        `;
+    }
+
+    function renderRoomActions() {
+        if (currentRoom === "cocina") {
+            return `
+                <h2 class="sw-title">Nuestra alacena</h2>
+                <div class="sw-grid">
+                    ${FOODS.map(food => `
+                        <article class="sw-card">
+                            <span class="sw-emoji">${food.emoji}</span>
+                            <h3>${food.name}</h3>
+                            <p>Disponibles: <strong>${state.inventory[food.id] || 0}</strong></p>
+                            <p>+${food.value}% saciedad</p>
+                            <button class="sw-btn" data-feed="${food.id}" ${(state.inventory[food.id] || 0) < 1 ? "disabled" : ""}>Alimentar</button>
+                            <button class="sw-btn" data-buy-food="${food.id}" ${state.coins < food.price ? "disabled" : ""}>🪙 ${food.price}</button>
+                        </article>
+                    `).join("")}
+                </div>
+                <p class="sw-mini-note">Aquí puedes comprar y servir comidita a Suricatin.</p>
+            `;
+        }
+
+        if (currentRoom === "dormitorio") {
+            return `
+                <div class="sw-card">
+                    <span class="sw-emoji">🌙</span>
+                    <h3>Hora de descansar</h3>
+                    <p>Arropa a Suricatin y ayúdalo a recuperar energía.</p>
+                    <div class="sw-subactions">
+                        <button class="sw-btn" data-action="sleep">Dormir juntitos</button>
+                        <button class="sw-btn" data-go="sala">Volver a la salita</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (currentRoom === "bano") {
+            return `
+                <div class="sw-card">
+                    <span class="sw-emoji">🛁</span>
+                    <h3>Baño con burbujitas</h3>
+                    <p>Limpia a Suricatin para que quede fresquito y feliz.</p>
+                    <div class="sw-subactions">
+                        <button class="sw-btn" data-action="bath">Preparar bañito</button>
+                        <button class="sw-btn" data-go="sala">Volver a la salita</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (currentRoom === "juegos") {
+            return `
+                <div class="sw-card">
+                    <span class="sw-emoji">🧸</span>
+                    <h3>Cuarto de juegos</h3>
+                    <p>Hazlo jugar para aumentar su felicidad.</p>
+                    <div class="sw-subactions">
+                        <button class="sw-btn" data-action="play">Jugar juntitos</button>
+                        <button class="sw-btn" data-go="sala">Volver a la salita</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (currentRoom === "amor") {
+            return `
+                <div class="sw-card">
+                    <span class="sw-emoji">💋</span>
+                    <h3>Rincón del amor</h3>
+                    <p>Aquí se guardan los abracitos, mimitos y besitos.</p>
+                    <div class="sw-subactions">
+                        <button class="sw-btn" data-action="kiss">Muchos besitos</button>
+                        <button class="sw-btn" data-action="pet">Dar abracito</button>
+                    </div>
+                </div>
+            `;
+        }
 
         return `
-            <div class="sm-stat">
-                <div class="sm-stat-label">
-                    <span>${nombre}</span>
-                    <strong>${valor}%</strong>
-                </div>
-                <div class="sm-barra">
-                    <div style="width:${valor}%"></div>
+            <div class="sw-card">
+                <span class="sw-emoji">🏠</span>
+                <h3>Nuestra salita</h3>
+                <p>Desde aquí puedes cuidar a Suricatin y moverte por la casita.</p>
+                <div class="sw-subactions">
+                    <button class="sw-btn" data-action="pet">Acariciar</button>
+                    <button class="sw-btn" data-action="kiss">Dar besito</button>
+                    <button class="sw-btn" data-go="cocina">Ir a cocina</button>
+                    <button class="sw-btn" data-go="juegos">Ir a juegos</button>
                 </div>
             </div>
         `;
     }
 
-    function vistaCasa(){
+    function renderCasita() {
+        const roomData = currentRoomData();
 
-        const cuarto=HABITACIONES[habitacion];
-
-        contenido.innerHTML=`
-
-            <div class="sm-hero">
-
-                <small>BIENVENIDA A NUESTRO HOGAR</small>
-
-                <h1>La casita de Suricatin</h1>
-
-                <p>Un lugarcito hecho con amor.</p>
-
-                <div class="sm-habitacion">
-
-                    <span class="sm-ambiente">
-                        ${cuarto.nombre}
-                    </span>
-
-                    <img id="smMascotaImagen"
-                        src="${imagenRuta(cuarto.imagen)}"
-                        alt="Suricatin y Tamalito">
-
-                    <div class="sm-decoracion">
-
-                        ${estado.decoraciones.map(id=>
-                            DECORACIONES.find(d=>d.id===id)?.emoji||""
-                        ).join(" ")||"🏠 ❤️"}
-
-                    </div>
-
-                </div>
-
-                <div class="sm-dialogo"
-                    id="smDialogo"></div>
-
-                <div class="sm-grid">
-
-                    ${[
-                        ["cocina","🍕","Cocina"],
-                        ["dormitorio","🛏️","Dormitorio"],
-                        ["bano","🛁","Baño"],
-                        ["juegos","🧸","Juguetes"],
-                        ["amor","💋","Mimitos"],
-                        ["sala","🏠","Salita"]
-                    ].map(([id,e,n])=>`
-
-                        <button class="sm-item"
-                            data-habitacion="${id}"
-                            style="cursor:pointer;font-family:inherit">
-
-                            <span class="sm-emoji">${e}</span>
-
-                            <strong>${n}</strong>
-
-                        </button>
-
-                    `).join("")}
-
-                </div>
-
-                <div class="sm-stats">
-
-                    ${barra("🍕 Saciedad",estado.saciedad)}
-                    ${barra("😊 Felicidad",estado.felicidad)}
-                    ${barra("🫧 Higiene",estado.higiene)}
-                    ${barra("⚡ Energía",estado.energia)}
-                    ${barra("❤️ Cariño",estado.carino)}
-
-                    <div class="sm-stat">
-                        <div class="sm-stat-label">
-                            <span>⭐ Experiencia</span>
-                            <strong>${estado.xp%100}/100</strong>
-                        </div>
-                        <div class="sm-barra">
-                            <div style="width:${estado.xp%100}%"></div>
-                        </div>
-                    </div>
-
-                </div>
-
+        main.innerHTML = `
+            <div class="sw-tabs">
+                <button class="sw-tab ${currentPage === "casita" ? "active" : ""}" data-page="casita">🏠 Casita</button>
+                <button class="sw-tab ${currentPage === "tienda" ? "active" : ""}" data-page="tienda">🛍️ Tienda</button>
+                <button class="sw-tab ${currentPage === "decorar" ? "active" : ""}" data-page="decorar">🪴 Decorar</button>
+                <button class="sw-tab ${currentPage === "logros" ? "active" : ""}" data-page="logros">🏆 Logros</button>
+                <button class="sw-tab ${currentPage === "vales" ? "active" : ""}" data-page="vales">🎫 Vales</button>
+                <button class="sw-tab ${currentPage === "cartera" ? "active" : ""}" data-page="cartera">🪙 Cartera</button>
             </div>
 
-            <div id="smActividad"></div>
-
-        `;
-
-        contenido.querySelector(
-            "#smDialogo"
-        ).textContent=mensaje;
-
-        const img=contenido.querySelector(
-            "#smMascotaImagen"
-        );
-
-        img.onerror=()=>{
-            img.onerror=null;
-            img.src=IMG.pareja;
-        };
-
-        contenido.querySelectorAll(
-            "[data-habitacion]"
-        ).forEach(b=>{
-
-            b.onclick=()=>{
-
-                habitacion=b.dataset.habitacion;
-
-                const textos={
-                    sala:"¡Qué bonito es nuestro hogar!",
-                    cocina:"¿Qué comidita prepararemos hoy?",
-                    dormitorio:"Ven a dormir juntito conmigo.",
-                    bano:"¡Hora de las burbujitas!",
-                    juegos:"¡Vamos a jugar, mi Tamalito!",
-                    amor:"Tengo muchos besitos guardados para ti."
-                };
-
-                mensaje=textos[habitacion];
-
-                mostrar();
-
-                contenido.querySelector(
-                    "#smActividad"
-                )?.scrollIntoView({
-                    behavior:"smooth",
-                    block:"nearest"
-                });
-            };
-        });
-
-        const actividad=contenido.querySelector(
-            "#smActividad"
-        );
-
-        if(habitacion==="cocina"){
-
-            actividad.innerHTML=`
-
-                <h2 class="sm-titulo">
-                    Nuestra alacena
-                </h2>
-
-                <div class="sm-grid">
-
-                    ${ALIMENTOS.map(a=>`
-
-                        <article class="sm-item">
-
-                            <span class="sm-emoji">${a.emoji}</span>
-
-                            <h3>${a.nombre}</h3>
-
-                            <p>
-                                Disponibles:
-                                <strong>
-                                    ${estado.inventario[a.id]||0}
-                                </strong>
-                            </p>
-
-                            <p>+${a.valor}% saciedad</p>
-
-                            <button class="sm-btn"
-                                data-comer="${a.id}"
-                                ${!estado.inventario[a.id]?"disabled":""}>
-                                Alimentar
-                            </button>
-
-                            <button class="sm-btn"
-                                data-comprar="${a.id}"
-                                ${estado.monedas<a.precio?"disabled":""}>
-                                🪙 ${a.precio}
-                            </button>
-
-                        </article>
-
-                    `).join("")}
-
-                </div>
-
-            `;
-
-            actividad.querySelectorAll(
-                "[data-comer]"
-            ).forEach(b=>{
-                b.onclick=()=>alimentar(b.dataset.comer);
-            });
-
-            actividad.querySelectorAll(
-                "[data-comprar]"
-            ).forEach(b=>{
-                b.onclick=()=>comprarComida(b.dataset.comprar);
-            });
-
-        }else{
-
-            const actividades={
-                dormitorio:["🌙","Arropar a Suricatin","dormir"],
-                bano:["🫧","Preparar un bañito","bano"],
-                juegos:["🧸","Jugar juntitos","jugar"],
-                amor:["💋","Llenarlo de besitos","beso"],
-                sala:["❤️","Darle un mimito","beso"]
-            };
-
-            const [e,n,t]=actividades[habitacion];
-
-            actividad.innerHTML=`
-
-                <div class="sm-hero">
-
-                    <span class="sm-emoji">${e}</span>
-
-                    <h2>${n}</h2>
-
-                    <button class="sm-btn"
-                        id="smCuidar">
-                        ${n}
+            <div class="sw-room-tabs">
+                ${Object.entries(ROOMS).map(([id, room]) => `
+                    <button class="sw-room ${currentRoom === id ? "active" : ""}" data-room="${id}">
+                        ${room.emoji} ${room.label}
                     </button>
-
-                </div>
-
-            `;
-
-            actividad.querySelector(
-                "#smCuidar"
-            ).onclick=()=>cuidar(t);
-        }
-    }
-
-    /* =========================================
-       TIENDA DE AMOR
-    ========================================= */
-
-    function vistaTienda(){
-
-        contenido.innerHTML=`
-
-            <h1 class="sm-titulo">
-                Nuestra tiendita de amor
-            </h1>
-
-            <div class="sm-hero">
-                Canjea tus Suricoins por premios
-                de tu Suricatin.
-            </div>
-
-            <div class="sm-grid">
-
-                ${PREMIOS.map(p=>`
-
-                    <article class="sm-item">
-
-                        <span class="sm-emoji">${p.emoji}</span>
-
-                        <h3>${p.nombre}</h3>
-
-                        <p>🪙 ${p.precio} SC</p>
-
-                        <button class="sm-btn"
-                            data-premio="${p.id}"
-                            ${estado.monedas<p.precio?"disabled":""}>
-
-                            Canjear premio
-
-                        </button>
-
-                    </article>
-
                 `).join("")}
-
             </div>
 
-        `;
-
-        contenido.querySelectorAll(
-            "[data-premio]"
-        ).forEach(b=>{
-
-            b.onclick=()=>{
-
-                const p=PREMIOS.find(
-                    x=>x.id===b.dataset.premio
-                );
-
-                if(!p)return;
-
-                if(!confirm(
-                    `¿Canjear ${p.nombre} por ${p.precio} Suricoins?`
-                ))return;
-
-                if(!gastar(p.precio,p.nombre)){
-
-                    aviso("No tienes suficientes monedas.");
-
-                    return;
-                }
-
-                estado.canjes.unshift({
-
-                    id:globalThis.crypto?.randomUUID?.()
-                        ||`${Date.now()}-${Math.random()}`,
-
-                    nombre:p.nombre,
-
-                    emoji:p.emoji,
-
-                    precio:p.precio,
-
-                    fecha:fecha()
-
-                });
-
-                guardar();
-
-                comprobarLogros();
-
-                mostrar();
-
-                aviso("¡Vale romántico guardado!");
-            };
-        });
-    }
-
-    /* =========================================
-       DECORACION DE NUESTRA CASITA
-    ========================================= */
-
-    function vistaDecorar(){
-
-        contenido.innerHTML=`
-
-            <h1 class="sm-titulo">
-                Construyamos nuestro hogar
-            </h1>
-
-            <div class="sm-hero">
-                Compra adornitos para personalizar
-                la casita de Suricatin.
-            </div>
-
-            <div class="sm-grid">
-
-                ${DECORACIONES.map(d=>{
-
-                    const comprado=
-                        estado.decoraciones.includes(d.id);
-
-                    return `
-
-                        <article class="sm-item">
-
-                            <span class="sm-emoji">${d.emoji}</span>
-
-                            <h3>${d.nombre}</h3>
-
-                            <p>🪙 ${d.precio}</p>
-
-                            <button class="sm-btn"
-                                data-decoracion="${d.id}"
-                                ${comprado||estado.monedas<d.precio?"disabled":""}>
-
-                                ${comprado?"En tu casita ✓":"Comprar"}
-
-                            </button>
-
-                        </article>
-
-                    `;
-
-                }).join("")}
-
-            </div>
-
-        `;
-
-        contenido.querySelectorAll(
-            "[data-decoracion]"
-        ).forEach(b=>{
-
-            b.onclick=()=>{
-
-                const d=DECORACIONES.find(
-                    x=>x.id===b.dataset.decoracion
-                );
-
-                if(!d)return;
-
-                if(estado.decoraciones.includes(d.id))return;
-
-                if(!gastar(d.precio,d.nombre))return;
-
-                estado.decoraciones.push(d.id);
-
-                estado.xp+=10;
-
-                guardar();
-
-                comprobarLogros();
-
-                mostrar();
-
-                aviso("¡Nuevo adornito en nuestra casita!");
-            };
-        });
-    }
-
-    /* =========================================
-       LOGROS SECRETOS
-    ========================================= */
-
-    function vistaLogros(){
-
-        contenido.innerHTML=`
-
-            <h1 class="sm-titulo">
-                Nuestros logros secretos
-            </h1>
-
-            <div class="sm-hero">
-
-                <span class="sm-emoji">🏆</span>
-
-                <h2>
-                    ${estado.logros.length}
-                    de ${LOGROS.length}
-                </h2>
-
-                <p>Medallitas coleccionadas</p>
-
-            </div>
-
-            <div class="sm-grid">
-
-                ${LOGROS.map(l=>{
-
-                    const obtenido=
-                        estado.logros.includes(l.id);
-
-                    return `
-
-                        <article class="sm-item sm-logro
-                            ${obtenido?"desbloqueado":""}">
-
-                            <span class="sm-emoji">
-                                ${obtenido?l.emoji:"🔒"}
-                            </span>
-
-                            <h3>
-                                ${obtenido?l.nombre:"Logro misterioso"}
-                            </h3>
-
-                            <p>
-                                ${obtenido
-                                    ?`Obtenido · +${l.premio} SC`
-                                    :"Sigue explorando"}
-                            </p>
-
-                        </article>
-
-                    `;
-
-                }).join("")}
-
-            </div>
-
-        `;
-    }
-
-    /* =========================================
-       VALES ROMANTICOS
-    ========================================= */
-
-    function vistaVales(){
-
-        contenido.innerHTML=`
-
-            <h1 class="sm-titulo">
-                Mis vales de amor
-            </h1>
-
-            <div class="sm-hero">
-                Aquí estarán todos los premios
-                que puedes reclamarle a Suricatin.
-            </div>
-
-            <div id="smListaVales"
-                class="sm-grid"></div>
-
-        `;
-
-        const lista=contenido.querySelector(
-            "#smListaVales"
-        );
-
-        if(!estado.canjes.length){
-
-            const p=document.createElement("p");
-
-            p.textContent=
-                "Todavía no tienes vales. Visita nuestra tiendita.";
-
-            lista.appendChild(p);
-
-            return;
-        }
-
-        estado.canjes.forEach(v=>{
-
-            const tarjeta=document.createElement("article");
-
-            tarjeta.className="sm-item";
-
-            const emoji=document.createElement("span");
-
-            emoji.className="sm-emoji";
-
-            emoji.textContent=v.emoji;
-
-            const nombre=document.createElement("h3");
-
-            nombre.textContent=v.nombre;
-
-            const fechaVale=document.createElement("p");
-
-            fechaVale.textContent=
-                `Canjeado: ${v.fecha}`;
-
-            const boton=document.createElement("button");
-
-            boton.className="sm-btn";
-
-            boton.textContent="Compartir vale 💌";
-
-            boton.onclick=()=>{
-
-                const texto=
-                    `VALE DE AMOR ❤️\n\n${v.nombre}\nCanjeado por ${v.precio} Suricoins.\nFecha: ${v.fecha}\n\nDe Tamalito para Suricatin.`;
-
-                if(navigator.share){
-
-                    navigator.share({text:texto})
-                        .catch(()=>{});
-
-                }else{
-
-                    window.open(
-                        `https://wa.me/?text=${encodeURIComponent(texto)}`,
-                        "_blank",
-                        "noopener,noreferrer"
-                    );
-                }
-            };
-
-            tarjeta.append(
-                emoji,nombre,fechaVale,boton
-            );
-
-            lista.appendChild(tarjeta);
-        });
-    }
-
-    /* =========================================
-       CARTERA E HISTORIAL
-    ========================================= */
-
-    function vistaCartera(){
-
-        contenido.innerHTML=`
-
-            <h1 class="sm-titulo">
-                Mi cartera de Suricoins
-            </h1>
-
-            <div class="sm-hero">
-
-                <span class="sm-emoji">🪙</span>
-
-                <h1>${estado.monedas} SC</h1>
-
-                <p>Saldo disponible</p>
-
-                <p>
-                    Nivel ${nivel()} · ${estado.xp} XP
-                </p>
-
-                <p>${estado.visitas} días visitados</p>
-
-            </div>
-
-            <h2 class="sm-titulo">
-                Mis movimientos
-            </h2>
-
-            <div id="smHistorial"></div>
-
-        `;
-
-        const lista=contenido.querySelector(
-            "#smHistorial"
-        );
-
-        estado.historial.forEach(m=>{
-
-            const item=document.createElement("div");
-
-            item.className="sm-historial";
-
-            item.textContent=m.texto;
-
-            lista.appendChild(item);
-        });
-    }
-
-    /* =========================================
-       NAVEGACION GENERAL
-    ========================================= */
-
-    function mostrar(){
-
-        if(!app)return;
-
-        const vistas={
-            casa:vistaCasa,
-            tienda:vistaTienda,
-            decorar:vistaDecorar,
-            logros:vistaLogros,
-            vales:vistaVales,
-            cartera:vistaCartera
-        };
-
-        vistas[pagina]();
-
-        app.querySelectorAll(
-            "[data-pagina]"
-        ).forEach(b=>{
-
-            b.classList.toggle(
-                "activo",
-                b.dataset.pagina===pagina
-            );
-        });
-
-        actualizarSaldo();
-
-        if(errorGuardado){
-
-            aviso(
-                "El navegador no permite guardar el progreso."
-            );
-        }
-    }
-
-    function cerrar(){
-
-        if(!app)return;
-
-        guardar();
-
-        app.remove();
-
-        app=null;
-
-        contenido=null;
-
-        document.body.style.overflow=overflowAnterior;
-
-        document.removeEventListener(
-            "keydown",escape
-        );
-
-        actualizarSaldo();
-    }
-
-    function escape(e){
-
-        if(e.key==="Escape")cerrar();
-    }
-
-    function abrir(){
-
-        if(app)return;
-
-        sincronizar();
-
-        actualizarNecesidades();
-
-        app=document.createElement("section");
-
-        app.className="sm-app";
-
-        app.innerHTML=`
-
-            <header class="sm-header">
-
-                <div class="sm-header-info">
-
-                    <h2>Surimundo</h2>
-
-                    <small class="sm-nivel"></small>
-
+            <section class="sw-stage-card">
+                <div class="sw-stage">
+                    <img class="sw-stage-bg" src="${currentRoomBackground()}" alt="${roomData.label}" data-role="room-bg">
+                    <div class="sw-stage-overlay"></div>
+                    <span class="sw-room-label">${roomData.emoji} ${roomData.label}</span>
+                    <img class="sw-character" src="${currentCharacterPath()}" alt="Suricatin" data-role="char-img">
                 </div>
 
-                <div class="sm-saldo"></div>
+                <div class="sw-decor-row">
+                    ${state.decorations.length
+                        ? state.decorations.map(id => DECORATIONS.find(d => d.id === id)?.emoji || "").join(" ")
+                        : "🏠 ❤️"}
+                </div>
+            </section>
 
-                <button class="sm-cerrar"
-                    aria-label="Cerrar Surimundo">
-                    ×
-                </button>
+            <div class="sw-dialog">${state.message}</div>
 
+            ${renderStats()}
+
+            ${renderRoomActions()}
+        `;
+
+        wireCommon();
+        wireCasita();
+        updateTopInfo();
+    }
+
+    function renderTienda() {
+        main.innerHTML = `
+            <div class="sw-tabs">
+                <button class="sw-tab" data-page="casita">🏠 Casita</button>
+                <button class="sw-tab active" data-page="tienda">🛍️ Tienda</button>
+                <button class="sw-tab" data-page="decorar">🪴 Decorar</button>
+                <button class="sw-tab" data-page="logros">🏆 Logros</button>
+                <button class="sw-tab" data-page="vales">🎫 Vales</button>
+                <button class="sw-tab" data-page="cartera">🪙 Cartera</button>
+            </div>
+
+            <h1 class="sw-title">Nuestra tiendita de amor</h1>
+            <div class="sw-grid">
+                ${REWARDS.map(item => `
+                    <article class="sw-card">
+                        <span class="sw-emoji">${item.emoji}</span>
+                        <h3>${item.name}</h3>
+                        <p>🪙 ${item.price} SC</p>
+                        <button class="sw-btn" data-claim="${item.id}" ${state.coins < item.price ? "disabled" : ""}>Canjear</button>
+                    </article>
+                `).join("")}
+            </div>
+        `;
+        wireCommon();
+        main.querySelectorAll("[data-claim]").forEach(btn => {
+            btn.onclick = () => claimReward(btn.dataset.claim);
+        });
+        updateTopInfo();
+    }
+
+    function renderDecorar() {
+        main.innerHTML = `
+            <div class="sw-tabs">
+                <button class="sw-tab" data-page="casita">🏠 Casita</button>
+                <button class="sw-tab" data-page="tienda">🛍️ Tienda</button>
+                <button class="sw-tab active" data-page="decorar">🪴 Decorar</button>
+                <button class="sw-tab" data-page="logros">🏆 Logros</button>
+                <button class="sw-tab" data-page="vales">🎫 Vales</button>
+                <button class="sw-tab" data-page="cartera">🪙 Cartera</button>
+            </div>
+
+            <h1 class="sw-title">Construyamos nuestro hogar</h1>
+            <div class="sw-grid">
+                ${DECORATIONS.map(item => {
+                    const owned = state.decorations.includes(item.id);
+                    return `
+                        <article class="sw-card">
+                            <span class="sw-emoji">${item.emoji}</span>
+                            <h3>${item.name}</h3>
+                            <p>🪙 ${item.price} SC</p>
+                            <button class="sw-btn" data-deco="${item.id}" ${(owned || state.coins < item.price) ? "disabled" : ""}>
+                                ${owned ? "En tu casita ✓" : "Comprar"}
+                            </button>
+                        </article>
+                    `;
+                }).join("")}
+            </div>
+        `;
+        wireCommon();
+        main.querySelectorAll("[data-deco]").forEach(btn => {
+            btn.onclick = () => buyDecoration(btn.dataset.deco);
+        });
+        updateTopInfo();
+    }
+
+    function renderLogros() {
+        main.innerHTML = `
+            <div class="sw-tabs">
+                <button class="sw-tab" data-page="casita">🏠 Casita</button>
+                <button class="sw-tab" data-page="tienda">🛍️ Tienda</button>
+                <button class="sw-tab" data-page="decorar">🪴 Decorar</button>
+                <button class="sw-tab active" data-page="logros">🏆 Logros</button>
+                <button class="sw-tab" data-page="vales">🎫 Vales</button>
+                <button class="sw-tab" data-page="cartera">🪙 Cartera</button>
+            </div>
+
+            <h1 class="sw-title">Nuestros logros secretos</h1>
+            <div class="sw-grid">
+                ${ACHIEVEMENTS.map(item => {
+                    const unlocked = state.achievements.includes(item.id);
+                    return `
+                        <article class="sw-card sw-ach ${unlocked ? "unlocked" : "locked"}">
+                            <span class="sw-emoji">${unlocked ? item.emoji : "🔒"}</span>
+                            <h3>${unlocked ? item.name : "Logro misterioso"}</h3>
+                            <p>${unlocked ? `+${item.coins} SC` : "Sigue jugando"}</p>
+                        </article>
+                    `;
+                }).join("")}
+            </div>
+        `;
+        wireCommon();
+        updateTopInfo();
+    }
+
+    function renderVales() {
+        main.innerHTML = `
+            <div class="sw-tabs">
+                <button class="sw-tab" data-page="casita">🏠 Casita</button>
+                <button class="sw-tab" data-page="tienda">🛍️ Tienda</button>
+                <button class="sw-tab" data-page="decorar">🪴 Decorar</button>
+                <button class="sw-tab" data-page="logros">🏆 Logros</button>
+                <button class="sw-tab active" data-page="vales">🎫 Vales</button>
+                <button class="sw-tab" data-page="cartera">🪙 Cartera</button>
+            </div>
+
+            <h1 class="sw-title">Mis vales de amor</h1>
+            <div class="sw-grid" id="swClaimsGrid"></div>
+        `;
+
+        wireCommon();
+
+        const grid = main.querySelector("#swClaimsGrid");
+
+        if (!state.claims.length) {
+            grid.innerHTML = `
+                <article class="sw-card">
+                    <span class="sw-emoji">💌</span>
+                    <h3>Aún no tienes vales</h3>
+                    <p>Ve a la tiendita y canjea alguno con tus Suricoins.</p>
+                </article>
+            `;
+        } else {
+            state.claims.forEach(item => {
+                const card = document.createElement("article");
+                card.className = "sw-card";
+                card.innerHTML = `
+                    <span class="sw-emoji">${item.emoji}</span>
+                    <h3>${item.name}</h3>
+                    <p>Canjeado: ${item.date}</p>
+                    <button class="sw-btn">Compartir vale 💌</button>
+                `;
+                card.querySelector("button").onclick = () => {
+                    const text = `VALE DE AMOR ❤️\n\n${item.name}\nCanjeado el ${item.date}\n\nDe Tamalito para Suricatin.`;
+                    if (navigator.share) {
+                        navigator.share({ text }).catch(() => {});
+                    } else {
+                        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+                    }
+                };
+                grid.appendChild(card);
+            });
+        }
+
+        updateTopInfo();
+    }
+
+    function renderCartera() {
+        main.innerHTML = `
+            <div class="sw-tabs">
+                <button class="sw-tab" data-page="casita">🏠 Casita</button>
+                <button class="sw-tab" data-page="tienda">🛍️ Tienda</button>
+                <button class="sw-tab" data-page="decorar">🪴 Decorar</button>
+                <button class="sw-tab" data-page="logros">🏆 Logros</button>
+                <button class="sw-tab" data-page="vales">🎫 Vales</button>
+                <button class="sw-tab active" data-page="cartera">🪙 Cartera</button>
+            </div>
+
+            <h1 class="sw-title">Mi cartera de Suricoins</h1>
+
+            <div class="sw-card" style="margin-bottom:18px;">
+                <span class="sw-emoji">🪙</span>
+                <h3>${state.coins} Suricoins</h3>
+                <p>Nivel ${levelOf(state.xp)} · ${state.xp} XP</p>
+                <p>${state.visits} visitas a Surimundo</p>
+            </div>
+
+            <h2 class="sw-title">Mis movimientos</h2>
+            <div id="swHistoryList"></div>
+        `;
+
+        wireCommon();
+
+        const list = main.querySelector("#swHistoryList");
+        if (!state.history.length) {
+            list.innerHTML = `<div class="sw-history-item">Aún no hay movimientos.</div>`;
+        } else {
+            state.history.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "sw-history-item";
+                row.textContent = item.text;
+                list.appendChild(row);
+            });
+        }
+
+        updateTopInfo();
+    }
+
+    function wireCommon() {
+        main.querySelectorAll("[data-page]").forEach(btn => {
+            btn.onclick = () => {
+                currentPage = btn.dataset.page;
+                render();
+            };
+        });
+    }
+
+    function wireCasita() {
+        const bg = main.querySelector("[data-role='room-bg']");
+        if (bg) {
+            bg.onerror = function () {
+                this.onerror = null;
+                this.src = safePath(FALLBACK_ROOM[currentRoom] || ASSETS.portada);
+            };
+        }
+
+        const charImg = main.querySelector("[data-role='char-img']");
+        if (charImg) {
+            charImg.onerror = function () {
+                this.onerror = null;
+                const key = state.charState || "feliz";
+                this.src = safePath(FALLBACK_CHARACTER[key] || ASSETS.pareja);
+            };
+        }
+
+        main.querySelectorAll("[data-room]").forEach(btn => {
+            btn.onclick = () => {
+                currentRoom = btn.dataset.room;
+                state.room = currentRoom;
+                state.charState = currentRoomData().state;
+                setMessage(currentRoomData().welcome);
+                save();
+                render();
+            };
+        });
+
+        main.querySelectorAll("[data-action]").forEach(btn => {
+            btn.onclick = () => {
+                const action = btn.dataset.action;
+                if (action === "pet") performPet();
+                if (action === "kiss") performKiss();
+                if (action === "play") performPlay();
+                if (action === "bath") performBath();
+                if (action === "sleep") performSleep();
+            };
+        });
+
+        main.querySelectorAll("[data-go]").forEach(btn => {
+            btn.onclick = () => {
+                currentRoom = btn.dataset.go;
+                state.room = currentRoom;
+                state.charState = currentRoomData().state;
+                setMessage(currentRoomData().welcome);
+                save();
+                render();
+            };
+        });
+
+        main.querySelectorAll("[data-buy-food]").forEach(btn => {
+            btn.onclick = () => buyFood(btn.dataset.buyFood);
+        });
+
+        main.querySelectorAll("[data-feed]").forEach(btn => {
+            btn.onclick = () => feed(btn.dataset.feed);
+        });
+    }
+
+    function render() {
+        if (!app || !main) return;
+
+        if (currentPage === "casita") renderCasita();
+        if (currentPage === "tienda") renderTienda();
+        if (currentPage === "decorar") renderDecorar();
+        if (currentPage === "logros") renderLogros();
+        if (currentPage === "vales") renderVales();
+        if (currentPage === "cartera") renderCartera();
+
+        const menuButtons = app.querySelectorAll(".sw-menu button");
+        menuButtons.forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.page === currentPage);
+        });
+
+        updateTopInfo();
+    }
+
+    /* =========================================================
+       OPEN / CLOSE
+    ========================================================= */
+
+    function onEsc(e) {
+        if (e.key === "Escape") closeApp();
+    }
+
+    function openApp() {
+        if (app) return;
+
+        bootstrapRewards();
+
+        app = document.createElement("section");
+        app.className = "sw-app";
+        app.innerHTML = `
+            <header class="sw-top">
+                <div class="sw-top-title">
+                    <h2>Surimundo</h2>
+                    <small>La casita de Suricatin y Tamalito</small>
+                </div>
+
+                <div class="sw-pill level"></div>
+                <div class="sw-pill coins"></div>
+
+                <button class="sw-close" aria-label="Cerrar Surimundo">×</button>
             </header>
 
-            <main class="sm-contenido"></main>
+            <main class="sw-main"></main>
 
-            <nav class="sm-menu">
-
-                ${[
-                    ["casa","🏠","Casita"],
-                    ["tienda","🛍️","Tienda"],
-                    ["decorar","🪴","Decorar"],
-                    ["logros","🏆","Logros"],
-                    ["vales","🎫","Vales"],
-                    ["cartera","🪙","Cartera"]
-                ].map(([id,e,n])=>`
-
-                    <button data-pagina="${id}">
-
-                        <span>${e}</span>
-
-                        ${n}
-
-                    </button>
-
-                `).join("")}
-
+            <nav class="sw-menu">
+                <button data-page="casita"><span>🏠</span>Casita</button>
+                <button data-page="tienda"><span>🛍️</span>Tienda</button>
+                <button data-page="decorar"><span>🪴</span>Decorar</button>
+                <button data-page="logros"><span>🏆</span>Logros</button>
+                <button data-page="vales"><span>🎫</span>Vales</button>
+                <button data-page="cartera"><span>🪙</span>Cartera</button>
             </nav>
-
         `;
 
         document.body.appendChild(app);
+        previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        main = app.querySelector(".sw-main");
 
-        overflowAnterior=document.body.style.overflow;
+        app.querySelector(".sw-close").onclick = closeApp;
 
-        document.body.style.overflow="hidden";
-
-        contenido=app.querySelector(
-            ".sm-contenido"
-        );
-
-        app.querySelector(
-            ".sm-cerrar"
-        ).onclick=cerrar;
-
-        app.querySelectorAll(
-            "[data-pagina]"
-        ).forEach(b=>{
-
-            b.onclick=()=>{
-
-                pagina=b.dataset.pagina;
-
-                mostrar();
-
-                app.scrollTop=0;
+        app.querySelectorAll(".sw-menu button").forEach(btn => {
+            btn.onclick = () => {
+                currentPage = btn.dataset.page;
+                render();
+                app.scrollTo({ top: 0, behavior: "smooth" });
             };
         });
 
-        document.addEventListener(
-            "keydown",escape
-        );
+        document.addEventListener("keydown", onEsc);
 
-        mostrar();
+        render();
     }
 
-    /* =========================================
-       INSTALAR ACCESO PRINCIPAL
-    ========================================= */
+    function closeApp() {
+        if (!app) return;
+        save();
+        app.remove();
+        app = null;
+        main = null;
+        document.body.style.overflow = previousOverflow;
+        document.removeEventListener("keydown", onEsc);
+        updateTopInfo();
+    }
 
-    function instalar(){
+    /* =========================================================
+       ENTRADA
+    ========================================================= */
 
-        if(document.getElementById("smEntrada"))return;
+    function installEntry() {
+        if (document.getElementById("swEntry")) return;
 
-        sincronizar();
+        bootstrapRewards();
 
-        actualizarNecesidades();
-
-        const entrada=document.createElement("section");
-
-        entrada.id="smEntrada";
-
-        entrada.className="sm-entrada";
-
-        entrada.innerHTML=`
-
+        const section = document.createElement("section");
+        section.id = "swEntry";
+        section.className = "sw-entry";
+        section.innerHTML = `
             <small>NUEVA AVENTURA DESBLOQUEADA</small>
-
             <h2>🏠 Bienvenida a Surimundo</h2>
-
-            <p>
-                Cuida a tu Suricatin, gana monedas,
-                compra regalitos y decora nuestro hogar.
-            </p>
-
-            <p>
-
-                🪙 <strong id="smSaldoEntrada">
-                    ${estado.monedas}
-                </strong> Suricoins
-
-            </p>
-
-            <button class="sm-btn">
-                Entrar a nuestra casita ❤️
-            </button>
-
+            <p>Cuida a tu Suricatin, gana monedas, canjea vales y construye nuestro hogar.</p>
+            <p>🪙 <strong id="swEntryCoins">${state.coins}</strong> Suricoins</p>
+            <button class="sw-btn" id="swOpenBtn">Entrar a nuestra casita ❤️</button>
         `;
 
-        entrada.querySelector("button")
-            .onclick=abrir;
+        const nav = document.querySelector(".final-nav");
+        if (nav) {
+            nav.after(section);
 
-        const nav=document.querySelector(
-            ".final-nav"
-        );
-
-        if(nav){
-
-            nav.after(entrada);
-
-            const menu=nav.querySelector(
-                ".final-nav-interior"
-            );
-
-            if(menu){
-
-                const boton=document.createElement(
-                    "button"
-                );
-
-                boton.className="final-nav-boton";
-
-                boton.textContent="🏠 Surimundo";
-
-                boton.onclick=abrir;
-
-                menu.appendChild(boton);
+            const navInner = nav.querySelector(".final-nav-interior");
+            if (navInner) {
+                const extraBtn = document.createElement("button");
+                extraBtn.className = "final-nav-boton";
+                extraBtn.textContent = "🏠 Surimundo";
+                extraBtn.onclick = openApp;
+                navInner.appendChild(extraBtn);
             }
-
-        }else{
-
-            const main=document.querySelector("main");
-
-            if(main){
-
-                main.before(entrada);
-
-            }else{
-
-                document.body.prepend(entrada);
+        } else {
+            const mainEl = document.querySelector("main");
+            if (mainEl) {
+                mainEl.before(section);
+            } else {
+                document.body.prepend(section);
             }
         }
 
-        setInterval(()=>{
-
-            sincronizar();
-
-            actualizarNecesidades();
-
-            actualizarSaldo();
-
-        },15000);
-
-        console.log(
-            "Surimundo V10.0 instalado correctamente."
-        );
+        section.querySelector("#swOpenBtn").onclick = openApp;
     }
 
-    instalar();
+    /* =========================================================
+       AUTO-INSTALACIÓN
+    ========================================================= */
 
+    installEntry();
+
+    setInterval(() => {
+        bootstrapRewards();
+        updateTopInfo();
+    }, 15000);
+
+    console.log("Surimundo V10.1 cargado correctamente.");
 })();
