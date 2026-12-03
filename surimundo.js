@@ -354,6 +354,18 @@
 
     const style = document.createElement("style");
     style.textContent = `
+        .sw-photo-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px}
+        .sw-photo-dialog{box-sizing:border-box;width:min(92vw,490px);max-height:90vh;overflow:auto;padding:16px;border:2px solid #ffb0c8;border-radius:20px;background:#18382a;color:#fff5dc;text-align:center}
+        .sw-photo-dialog::backdrop{background:#101811c9}
+        .sw-photo-dialog form{text-align:right}
+        .sw-photo-dialog h2{margin:8px 0 12px}
+        .sw-photo-dialog video,.sw-photo-dialog img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;margin:0 auto 8px}
+        .sw-photo-dialog video{transform:scaleX(-1)}
+        .sw-photo-dialog [hidden]{display:none!important}
+        .sw-photo-dialog article{margin:10px auto 16px;padding:8px;border:1px solid #c8a860;border-radius:12px}
+        .sw-photo-dialog .sw-btn{margin:3px;background:#fff0ce;color:#563326;border:0;border-radius:999px;padding:8px 12px;cursor:pointer}
+        .sw-photo-dialog .sw-btn:disabled{opacity:.55;cursor:default}
+
         .sw-entry{
             max-width:1100px;
             margin:18px auto;
@@ -1109,6 +1121,236 @@
         `;
     }
 
+    let photoDialog = null;
+    let photoStream = null;
+    let albumDatabase = null;
+
+    const PHOTO_FRAMES = {
+        sala: ["#ffbb88", "♥"],
+        cocina: ["#ffd589", "✿"],
+        dormitorio: ["#cbb0ff", "★"],
+        bano: ["#9ee6ff", "●"],
+        juegos: ["#e5a6ff", "✦"],
+        amor: ["#ff8ba9", "♥"]
+    };
+
+    function stopPhotoCamera() {
+        photoStream?.getTracks().forEach(track => track.stop());
+        photoStream = null;
+    }
+
+    function openAlbumDatabase() {
+        if (!albumDatabase) {
+            albumDatabase = new Promise((resolve, reject) => {
+                const request = indexedDB.open("surimundo-album", 1);
+                request.onupgradeneeded = () => {
+                    request.result.createObjectStore("fotos", { keyPath: "id", autoIncrement: true });
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            }).catch(error => {
+                albumDatabase = null;
+                throw error;
+            });
+        }
+        return albumDatabase;
+    }
+
+    async function albumOperation(mode, action) {
+        const db = await openAlbumDatabase();
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction("fotos", mode);
+            const request = action(transaction.objectStore("fotos"));
+            transaction.oncomplete = () => resolve(request.result);
+            transaction.onabort = () => reject(transaction.error);
+        });
+    }
+
+    function showPhotoDialog(title) {
+        if (photoDialog) return null;
+        const dialog = document.createElement("dialog");
+        dialog.className = "sw-photo-dialog";
+        dialog.innerHTML = '<form method="dialog"><button class="sw-btn" aria-label="Cerrar">Cerrar</button></form>'
+            + '<h2></h2><div class="sw-photo-body"></div><p role="status" class="sw-photo-status"></p>';
+        dialog.querySelector("h2").textContent = title;
+        dialog.setAttribute("aria-label", title);
+        dialog.addEventListener("close", () => {
+            stopPhotoCamera();
+            dialog.querySelectorAll("[data-photo-url]").forEach(img => URL.revokeObjectURL(img.src));
+            dialog.remove();
+            photoDialog = null;
+        }, { once: true });
+        document.body.append(dialog);
+        photoDialog = dialog;
+        dialog.showModal();
+        return dialog;
+    }
+
+    function downloadPhoto(url, filename) {
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.append(link);
+        link.click();
+        link.remove();
+    }
+
+    // Match the square mirrored preview, then add the room frame and sprite.
+    function capturePhoto(video, sprite, room) {
+        const canvas = document.createElement("canvas");
+        const size = 900;
+        canvas.width = canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const crop = Math.min(video.videoWidth, video.videoHeight);
+        ctx.save();
+        ctx.translate(size, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(video, (video.videoWidth - crop) / 2, (video.videoHeight - crop) / 2, crop, crop, 0, 0, size, size);
+        ctx.restore();
+
+        const [color, decoration] = PHOTO_FRAMES[room] || PHOTO_FRAMES.sala;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 34;
+        ctx.strokeRect(0, 0, size, size);
+        ctx.fillStyle = color;
+        ctx.font = "bold 58px sans-serif";
+        ctx.fillText(decoration, 35, 82);
+        ctx.fillText(decoration, 796, 82);
+        if (sprite?.complete && sprite.naturalWidth) {
+            const scale = 360 / Math.max(sprite.naturalWidth, sprite.naturalHeight);
+            const width = sprite.naturalWidth * scale;
+            const height = sprite.naturalHeight * scale;
+            ctx.drawImage(sprite, 882 - width, 872 - height, width, height);
+        }
+        return new Promise((resolve, reject) => {
+            canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("No se pudo guardar")), "image/jpeg", 0.9);
+        });
+    }
+
+    async function openPhotoCamera() {
+        const room = currentRoom;
+        const sprite = main.querySelector("[data-role='char-img']");
+        const dialog = showPhotoDialog("Foto con Suricatin");
+        if (!dialog) return;
+        const body = dialog.querySelector(".sw-photo-body");
+        const status = dialog.querySelector("[role='status']");
+        body.innerHTML = '<video autoplay muted playsinline hidden></video>'
+            + '<img alt="Tu foto con Suricatin" data-photo-url hidden>'
+            + '<button class="sw-btn" data-take disabled>Tomar foto</button>'
+            + '<button class="sw-btn" data-save hidden>Guardar en el álbum</button>'
+            + '<button class="sw-btn" data-download hidden>Descargar foto</button>';
+        const video = body.querySelector("video");
+        const preview = body.querySelector("img");
+        const take = body.querySelector("[data-take]");
+        const savePhoto = body.querySelector("[data-save]");
+        const download = body.querySelector("[data-download]");
+        status.textContent = "Permite el acceso a la cámara para tomar la foto.";
+
+        try {
+            if (!navigator.mediaDevices?.getUserMedia) {
+                status.textContent = "Abre el calendario publicado con HTTPS desde un navegador compatible con la cámara.";
+                return;
+            }
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user" } });
+            if (!dialog.open) {
+                stream.getTracks().forEach(track => track.stop());
+                return;
+            }
+            photoStream = stream;
+            video.srcObject = stream;
+            await video.play();
+            if (!dialog.open) return;
+            video.hidden = false;
+            take.disabled = false;
+            status.textContent = "Colócate en el centro. Suricatin aparecerá en la esquina.";
+        } catch {
+            if (dialog.open) {
+                stopPhotoCamera();
+                status.textContent = "No se pudo abrir la cámara. Revisa el permiso del sitio y vuelve a intentarlo.";
+            }
+            return;
+        }
+
+        take.onclick = async () => {
+            if (video.readyState < 2) {
+                status.textContent = "La cámara todavía se está preparando. Intenta otra vez.";
+                return;
+            }
+            take.disabled = true;
+            let photo;
+            try {
+                photo = await capturePhoto(video, sprite, room);
+            } catch {
+                take.disabled = false;
+                status.textContent = "No se pudo tomar la foto. Intenta otra vez.";
+                return;
+            }
+            if (!dialog.open) return;
+            stopPhotoCamera();
+            video.srcObject = null;
+            video.hidden = true;
+            take.hidden = true;
+            preview.src = URL.createObjectURL(photo);
+            preview.hidden = false;
+            savePhoto.hidden = download.hidden = false;
+            const filename = "surimundo-" + room + "-" + nowPeruDate() + ".jpg";
+            status.textContent = "Puedes guardar la foto en este navegador o descargarla.";
+            download.onclick = () => downloadPhoto(preview.src, filename);
+            savePhoto.onclick = async () => {
+                savePhoto.disabled = true;
+                try {
+                    await albumOperation("readwrite", store => store.add({ photo, filename, room, date: nowPeruDate() }));
+                    status.textContent = "Foto guardada en tu álbum.";
+                } catch {
+                    savePhoto.disabled = false;
+                    status.textContent = "No se pudo guardar en el álbum. Todavía puedes descargar la foto.";
+                }
+            };
+        };
+    }
+
+    async function openPhotoAlbum() {
+        const dialog = showPhotoDialog("Álbum de recuerdos");
+        if (!dialog) return;
+        const body = dialog.querySelector(".sw-photo-body");
+        const status = dialog.querySelector("[role='status']");
+        status.textContent = "Abriendo el álbum…";
+        try {
+            const photos = await albumOperation("readonly", store => store.getAll());
+            if (!dialog.open) return;
+            status.textContent = photos.length ? "Fotos guardadas en este navegador." : "Todavía no hay fotos guardadas.";
+            photos.reverse().forEach(item => {
+                const card = document.createElement("article");
+                const img = document.createElement("img");
+                img.dataset.photoUrl = "";
+                img.src = URL.createObjectURL(item.photo);
+                img.alt = "Foto con Suricatin";
+                card.innerHTML = '<p></p><button class="sw-btn" data-download>Descargar</button>'
+                    + '<button class="sw-btn" data-remove>Quitar foto</button>';
+                card.prepend(img);
+                card.querySelector("p").textContent = (ROOMS[item.room]?.label || "Surimundo") + " · " + item.date;
+                card.querySelector("[data-download]").onclick = () => downloadPhoto(img.src, item.filename);
+                const remove = card.querySelector("[data-remove]");
+                remove.onclick = async () => {
+                    if (!window.confirm("¿Quitar esta foto del álbum?")) return;
+                    remove.disabled = true;
+                    try {
+                        await albumOperation("readwrite", store => store.delete(item.id));
+                        URL.revokeObjectURL(img.src);
+                        card.remove();
+                        status.textContent = body.childElementCount ? "Foto quitada del álbum." : "Todavía no hay fotos guardadas.";
+                    } catch {
+                        remove.disabled = false;
+                        status.textContent = "No se pudo quitar la foto.";
+                    }
+                };
+                body.append(card);
+            });
+        } catch {
+            status.textContent = "No se pudo abrir el álbum en este navegador.";
+        }
+    }
+
     function renderCasita() {
         const roomData = currentRoomData();
 
@@ -1144,6 +1386,11 @@
                         : "🏠 ❤️"}
                 </div>
             </section>
+
+            <div class="sw-photo-actions">
+                <button class="sw-btn" data-open-camera>📷 Foto con Suricatin</button>
+                <button class="sw-btn" data-open-album>🖼️ Álbum de recuerdos</button>
+            </div>
 
             <div class="sw-dialog">${state.message}</div>
 
@@ -1354,6 +1601,9 @@
     }
 
     function wireCasita() {
+        main.querySelector('[data-open-camera]').onclick = openPhotoCamera;
+        main.querySelector('[data-open-album]').onclick = openPhotoAlbum;
+
         const bg = main.querySelector("[data-role='room-bg']");
         if (bg) {
             bg.onerror = function () {
@@ -1436,7 +1686,7 @@
     ========================================================= */
 
     function onEsc(e) {
-        if (e.key === "Escape") closeApp();
+        if (e.key === "Escape" && !photoDialog) closeApp();
     }
 
     function openApp() {
@@ -1493,6 +1743,7 @@
 
     function closeApp() {
         if (!app) return;
+        photoDialog?.close();
         save();
         app.remove();
         app = null;
@@ -1550,6 +1801,10 @@
        AUTO-INSTALACIÓN
     ========================================================= */
 
+    window.addEventListener('pagehide', () => {
+        photoDialog?.close();
+        stopPhotoCamera();
+    });
     installEntry();
 
     setInterval(() => {
