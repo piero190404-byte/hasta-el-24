@@ -22,7 +22,7 @@
 
         portada: "stickers/PAREJA.png",
 
-        carpeta: "fotos/historia/",
+        carpeta: "",
 
         canciones: [
 
