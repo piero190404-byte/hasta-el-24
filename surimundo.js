@@ -1805,6 +1805,85 @@
         photoDialog?.close();
         stopPhotoCamera();
     });
+    
+/* =========================================
+   CONEXION SURIMUNDO - ARCADE
+========================================= */
+
+window.SurimundoArcadePremio = function(
+    juego,
+    cantidad
+) {
+
+    const permitidos = [
+        "runner",
+        "laberinto",
+        "chef",
+        "pesca"
+    ];
+
+    if (!permitidos.includes(juego)) {
+        return 0;
+    }
+
+    cantidad = Math.min(
+        30,
+        Math.max(
+            0,
+            Math.floor(Number(cantidad) || 0)
+        )
+    );
+
+    if (!cantidad) return 0;
+
+    const hoy = nowPeruDate();
+
+    if (
+        !state.arcadeDiario ||
+        state.arcadeDiario.fecha !== hoy
+    ) {
+
+        state.arcadeDiario = {
+            fecha: hoy,
+            juegos: {}
+        };
+    }
+
+    const acumulado =
+        state.arcadeDiario.juegos[juego] || 0;
+
+    const premio = Math.min(
+        cantidad,
+        Math.max(0, 60 - acumulado)
+    );
+
+    if (!premio) return 0;
+
+    state.arcadeDiario.juegos[juego] =
+        acumulado + premio;
+
+    gainCoins(
+        premio,
+        "Premio de Suricatin Arcade: " + juego
+    );
+
+    save();
+
+    const saldo = document.getElementById(
+        "swEntryCoins"
+    );
+
+    if (saldo) {
+
+        saldo.textContent = state.coins;
+
+    }
+
+    updateTopInfo();
+
+    return premio;
+};
+
     installEntry();
 
     setInterval(() => {
