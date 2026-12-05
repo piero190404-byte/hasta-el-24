@@ -1883,7 +1883,141 @@ window.SurimundoArcadePremio = function(
 
     return premio;
 };
+/* =========================================
+   PUENTE SURIMUNDO - MODULOS EXTERNOS
+========================================= */
 
+function ensureWardrobeState() {
+    if (!state.wardrobe) {
+        state.wardrobe = {
+            owned: ["navidad"],
+            current: "navidad"
+        };
+    }
+
+    if (!Array.isArray(state.wardrobe.owned)) {
+        state.wardrobe.owned = ["navidad"];
+    }
+
+    if (!state.wardrobe.current) {
+        state.wardrobe.current = state.wardrobe.owned[0] || "navidad";
+    }
+}
+
+function notifyWardrobeChange() {
+    try {
+        window.dispatchEvent(
+            new CustomEvent("surimundo:wardrobeChanged", {
+                detail: {
+                    coins: state.coins || 0,
+                    wardrobe: JSON.parse(JSON.stringify(state.wardrobe || {}))
+                }
+            })
+        );
+    } catch {}
+}
+
+window.SurimundoAPI = {
+
+    getCoins() {
+        return Number(state.coins || 0);
+    },
+
+    spendCoins(amount, reason = "Compra") {
+        amount = Math.max(0, Math.floor(Number(amount) || 0));
+
+        if (!amount) return true;
+        if ((state.coins || 0) < amount) return false;
+
+        state.coins = Math.max(0, (state.coins || 0) - amount);
+
+        try {
+            if (Array.isArray(state.logs)) {
+                state.logs.unshift({
+                    type: "spend",
+                    amount,
+                    reason,
+                    date: new Date().toISOString()
+                });
+            }
+        } catch {}
+
+        save();
+
+        const saldo = document.getElementById("swEntryCoins");
+        if (saldo) saldo.textContent = state.coins;
+
+        if (typeof updateTopInfo === "function") {
+            updateTopInfo();
+        }
+
+        notifyWardrobeChange();
+        return true;
+    },
+
+    addCoins(amount, reason = "Premio") {
+        amount = Math.max(0, Math.floor(Number(amount) || 0));
+
+        if (!amount) return 0;
+
+        if (typeof gainCoins === "function") {
+            gainCoins(amount, reason);
+        } else {
+            state.coins = (state.coins || 0) + amount;
+        }
+
+        save();
+
+        const saldo = document.getElementById("swEntryCoins");
+        if (saldo) saldo.textContent = state.coins;
+
+        if (typeof updateTopInfo === "function") {
+            updateTopInfo();
+        }
+
+        notifyWardrobeChange();
+        return amount;
+    },
+
+    getWardrobe() {
+        ensureWardrobeState();
+        return JSON.parse(JSON.stringify(state.wardrobe));
+    },
+
+    unlockOutfit(id) {
+        ensureWardrobeState();
+
+        if (!state.wardrobe.owned.includes(id)) {
+            state.wardrobe.owned.push(id);
+            save();
+            notifyWardrobeChange();
+        }
+
+        return true;
+    },
+
+    equipOutfit(id) {
+        ensureWardrobeState();
+
+        if (!state.wardrobe.owned.includes(id)) {
+            return false;
+        }
+
+        state.wardrobe.current = id;
+        save();
+        notifyWardrobeChange();
+        return true;
+    },
+
+    getCurrentOutfit() {
+        ensureWardrobeState();
+        return state.wardrobe.current;
+    }
+
+};
+
+ensureWardrobeState();
+notifyWardrobeChange();
     installEntry();
 
     setInterval(() => {
