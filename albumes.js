@@ -2004,6 +2004,64 @@
        INICIAR
     ============================================== */
 
-    instalarAlbum();
+    
+instalarAlbum();
+
+/* ==========================================
+   CORRECCION DE VISIBILIDAD DEL ALBUM
+========================================== */
+
+function mostrarAccesoAlbum() {
+
+    const entrada = document.getElementById(
+        "baulEntrada"
+    );
+
+    if (!entrada) return;
+
+    entrada.classList.remove(
+        "album-seccion",
+        "final-seccion-oculta"
+    );
+
+    entrada.style.setProperty(
+        "display",
+        "block",
+        "important"
+    );
+
+    const surimundo =
+        document.getElementById("swEntry") ||
+        document.getElementById("smEntrada");
+
+    if (surimundo) {
+
+        surimundo.after(entrada);
+
+    } else {
+
+        const nav =
+            document.querySelector(".final-nav");
+
+        if (nav) {
+
+            nav.after(entrada);
+
+        } else {
+
+            const main =
+                document.querySelector("main");
+
+            if (main) main.before(entrada);
+
+        }
+    }
+}
+
+mostrarAccesoAlbum();
+
+console.log(
+    "Album V10.5 - Acceso y rutas corregidos."
+);
 
 })();
