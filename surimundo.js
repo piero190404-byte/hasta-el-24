@@ -2018,6 +2018,57 @@ window.SurimundoAPI = {
 
 ensureWardrobeState();
 notifyWardrobeChange();
+    
+/* =========================================
+   PREMIO UNICO DEL ANIVERSARIO
+========================================= */
+
+window.SurimundoAniversario = function () {
+
+    if (nowPeruDate() < "2026-12-14") {
+        return {
+            ok: false,
+            mensaje: "El aniversario todavía no comienza."
+        };
+    }
+
+    const idPremio = "anniversary-2026-12-14";
+
+    const nuevo = gainCoins(
+        100,
+        "Nuestro aniversario de nueve meses",
+        idPremio
+    );
+
+    ensureWardrobeState();
+
+    if (!state.wardrobe.owned.includes("aniversario9")) {
+        state.wardrobe.owned.push("aniversario9");
+    }
+
+    state.wardrobe.current = "aniversario9";
+
+    save();
+
+    const saldo = document.getElementById("swEntryCoins");
+
+    if (saldo) {
+        saldo.textContent = state.coins;
+    }
+
+    updateTopInfo();
+
+    notifyWardrobeChange();
+
+    return {
+        ok: true,
+        monedas: nuevo ? 100 : 0,
+        saldo: state.coins,
+        vestuario: "aniversario9"
+    };
+
+};
+
     installEntry();
 
     setInterval(() => {
