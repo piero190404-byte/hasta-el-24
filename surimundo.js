@@ -293,7 +293,7 @@
         if (state.lastVisit !== today) {
             state.lastVisit = today;
             state.visits += 1;
-            gainCoins(5, "Visita diaria", `visit-${today}`);
+            gainCoins(40, "Visita diaria", `visit-${today}`);
         }
 
         if (today === "2026-12-14") {
@@ -305,7 +305,7 @@
         if (typeof estaAbierto === "function") {
             for (let day = 1; day <= 24; day++) {
                 if (estaAbierto(day)) {
-                    gainCoins(10, `Regalo del día ${day}`, `gift-${day}`);
+                    gainCoins(30, `Regalo del día ${day}`, `gift-${day}`);
                 }
             }
         }
@@ -316,7 +316,7 @@
                 prizes.forEach(item => {
                     const day = Number(item.dia);
                     if (day >= 1 && day <= 24) {
-                        gainCoins(30, `Minijuego del día ${day}`, `game-${day}`);
+                        gainCoins(40, `Minijuego del día ${day}`, `game-${day}`);
                     }
                 });
             }
@@ -337,7 +337,7 @@
         const today = nowPeruDate();
         if (state.lastCare !== today) {
             state.lastCare = today;
-            gainCoins(10, "Cuidaste a Suricatin", `care-${today}`);
+            gainCoins(50, "Cuidaste a Suricatin", `care-${today}`);
         }
     }
 
