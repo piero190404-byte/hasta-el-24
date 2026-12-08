@@ -1065,10 +1065,17 @@ function renderizarCalendario() {
 
         } else if (estaDisponible(dia)) {
 
-            puerta.classList.add("disponible");
-            estado = "✨";
+    puerta.classList.add("disponible");
 
-        }
+    estado = "✨";
+
+} else if (fechaPeru() > fechaRegalo(dia)) {
+
+    puerta.classList.add("recuperable");
+
+    estado = "💋";
+
+}
 
         puerta.setAttribute(
             "aria-label",
