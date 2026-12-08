@@ -2069,6 +2069,225 @@ window.SurimundoAniversario = function () {
 
 };
 
+/* ==========================================
+   V15.0 - ECONOMIA GENEROSA DE SURIMUNDO
+========================================== */
+
+function actualizarSaldoV15() {
+
+    save();
+
+    const saldo = document.getElementById(
+        "swEntryCoins"
+    );
+
+    if (saldo) {
+
+        saldo.textContent = state.coins;
+
+    }
+
+    updateTopInfo();
+
+    if (
+        typeof notifyWardrobeChange === "function"
+    ) {
+
+        notifyWardrobeChange();
+
+    }
+}
+
+/* REGALO EXTRAORDINARIO */
+
+window.SurimundoRegaloEspecial = function() {
+
+    const entregado = gainCoins(
+
+        500,
+
+        "Regalito extraordinario de tu Suricatin",
+
+        "regalo-especial-v15"
+
+    );
+
+    actualizarSaldoV15();
+
+    return {
+
+        ok: entregado,
+
+        monedas: entregado ? 500 : 0,
+
+        saldo: state.coins
+
+    };
+};
+
+/* COFRE DIARIO */
+
+window.SurimundoCofreDiario = function() {
+
+    const hoy = nowPeruDate();
+
+    const entregado = gainCoins(
+
+        50,
+
+        "Cofre diario del amor",
+
+        `cofre-amor-${hoy}`
+
+    );
+
+    actualizarSaldoV15();
+
+    return {
+
+        ok: entregado,
+
+        monedas: entregado ? 50 : 0,
+
+        saldo: state.coins
+
+    };
+};
+
+/* ESTADO DE LOS PREMIOS */
+
+window.SurimundoEstadoPremios = function() {
+
+    const hoy = nowPeruDate();
+
+    return {
+
+        saldo: state.coins,
+
+        especial: state.rewards.includes(
+            "regalo-especial-v15"
+        ),
+
+        diario: state.rewards.includes(
+            `cofre-amor-${hoy}`
+        )
+
+    };
+};
+
+/* PREMIOS POR REGALOS DEL CALENDARIO */
+
+window.SurimundoPremiosV15 = function(dia) {
+
+    syncCalendarRewards();
+
+    if (
+        Number.isInteger(dia) &&
+        dia >= 1 &&
+        dia <= 24 &&
+        typeof estaAbierto === "function" &&
+        estaAbierto(dia) &&
+        fechaPeru() > fechaRegalo(dia)
+    ) {
+
+        gainCoins(
+
+            25,
+
+            `Recuperaste el regalo del día ${dia}`,
+
+            `recuperacion-amor-${dia}`
+
+        );
+    }
+
+    unlockAchievements();
+
+    actualizarSaldoV15();
+
+    return state.coins;
+};
+
+/* ==========================================
+   PREMIOS MEJORADOS DEL ARCADE
+========================================== */
+
+window.SurimundoArcadePremio = function(
+    juego,
+    cantidad
+) {
+
+    const permitidos = [
+
+        "runner",
+        "laberinto",
+        "chef",
+        "pesca"
+
+    ];
+
+    if (!permitidos.includes(juego)) return 0;
+
+    cantidad = Math.min(
+
+        100,
+
+        Math.max(
+            0,
+            Math.floor(Number(cantidad) || 0)
+        )
+    );
+
+    if (!cantidad) return 0;
+
+    const hoy = nowPeruDate();
+
+    if (
+        !state.arcadeDiario ||
+        state.arcadeDiario.fecha !== hoy
+    ) {
+
+        state.arcadeDiario = {
+
+            fecha: hoy,
+
+            juegos: {}
+
+        };
+    }
+
+    const acumulado = Number(
+
+        state.arcadeDiario.juegos[juego] || 0
+
+    );
+
+    const premio = Math.min(
+
+        cantidad,
+
+        Math.max(0, 200 - acumulado)
+
+    );
+
+    if (!premio) return 0;
+
+    state.arcadeDiario.juegos[juego] =
+        acumulado + premio;
+
+    gainCoins(
+
+        premio,
+
+        "Premio del Arcade: " + juego
+
+    );
+
+    actualizarSaldoV15();
+
+    return premio;
+};
+
     installEntry();
 
     setInterval(() => {
