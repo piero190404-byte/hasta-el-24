@@ -1115,66 +1115,281 @@ function actualizarProgreso() {
 }
 
 
-/* =====================================
-   ABRIR SORPRESAS
-===================================== */
+
+/* ==========================================
+   ABRIR Y RECUPERAR REGALOS - V15.0
+========================================== */
 
 function abrirRegalo(dia) {
 
+    dia = Number(dia);
+
+    if (!Number.isInteger(dia)) return;
+
+    if (dia < 1 || dia > 24) return;
+
     const hoy = fechaPeru();
 
-    if (hoy < fechaRegalo(dia)) {
+    const fecha = fechaRegalo(dia);
+
+    const regalo = REGALOS[dia];
+
+    if (!regalo) return;
+
+    /* ======================================
+       DIAS FUTUROS: CONTINUAN BLOQUEADOS
+    ====================================== */
+
+    if (hoy < fecha) {
 
         mostrarModal(
             "🔒",
             `DÍA ${dia} DE DICIEMBRE`,
             "Todavía no, mi amor",
-            `Esta sorpresa aún está guardadita para ti.\n\nPodrás abrirla el ${dia} de diciembre.\n\nUn poquito de paciencia, mi Tamalito. ♥`
+            `Esta sorpresita todavía está guardada para ti.\n\nPodrás abrirla el ${dia} de diciembre.\n\nUn poquito de paciencia, mi Tamalito preciado. ❤️`
         );
 
         return;
     }
 
-    if (!estaAbierto(dia) && !estaDisponible(dia)) {
+    /* ======================================
+       ENTREGAR EL REGALO
+    ====================================== */
+
+    function entregarRegalo(recuperado = false) {
+
+        if (fechaPeru() < fechaRegalo(dia)) return;
+
+        const primeraVez = !estaAbierto(dia);
+
+        if (primeraVez) {
+
+            abiertos.push(dia);
+
+            guardar();
+
+            renderizarCalendario();
+
+            lanzarCorazones(
+                dia === 24 ? 100 : 35
+            );
+
+        }
+
+        if (
+            typeof window.SurimundoPremiosV15
+            === "function"
+        ) {
+
+            window.SurimundoPremiosV15(
+                recuperado && primeraVez ? dia : null
+            );
+        }
 
         mostrarModal(
-            "💌",
-            `DÍA ${dia} DE DICIEMBRE`,
-            "Este día ya pasó",
-            "Esta sorpresa estaba reservada para su día especial. Recuerda visitar nuestro calendario cada día."
+            regalo.icono,
+            `${dia} DE DICIEMBRE DE ${ANIO}`,
+            regalo.titulo,
+            regalo.mensaje,
+            regalo
         );
+
+        actualizarContador();
+    }
+
+    /* ======================================
+       RECUPERAR REGALOS OLVIDADOS
+    ====================================== */
+
+    if (!estaAbierto(dia) && hoy > fecha) {
+
+        mostrarModal(
+
+            "🥺",
+
+            `REGALITO OLVIDADO · DÍA ${dia}`,
+
+            "¡Oh no, mi Tamalito!",
+
+            "Olvidaste abrir una de nuestras sorpresitas, pero no te preocupes, mi amor.\n\n" +
+
+            "Tu Suricatin quiere darte otra oportunidad.\n\n" +
+
+            "Solo tienes que darle 10 besitos para recuperar tu regalito. ❤️"
+
+        );
+
+        const zona = document.getElementById(
+            "modalMultimedia"
+        );
+
+        if (!zona) return;
+
+        const panel = document.createElement("div");
+
+        panel.style.cssText = `
+            padding:20px 12px;
+            margin:15px 0;
+            background:#f5dfbf;
+            color:#873b32;
+            border:2px dashed #c5a367;
+            border-radius:18px;
+            text-align:center;
+        `;
+
+        panel.innerHTML = `
+
+            <img
+                src="stickers/PAREJA.png"
+                alt="Suricatin esperando sus besitos"
+                style="
+                    width:140px;
+                    max-width:100%;
+                    border-radius:15px;
+                "
+                onerror="this.style.display='none'">
+
+            <h2>10 besitos para Suricatin</h2>
+
+            <div style="
+                display:grid;
+                grid-template-columns:repeat(5,1fr);
+                gap:8px;
+                max-width:280px;
+                margin:15px auto;
+                font-size:27px;
+            ">
+
+                ${Array(10).fill(
+                    "<span>💋</span>"
+                ).join("")}
+
+            </div>
+
+            <p>
+                ¿Ya le diste sus diez besitos
+                a tu Suricatin?
+            </p>
+
+            <button id="recuperarSi"
+                class="boton"
+                style="
+                    background:#ac3244;
+                    color:#fff4dc;
+                    padding:13px 20px;
+                    border-radius:22px;
+                    border:1px solid #c7a367;
+                    cursor:pointer;
+                    margin:5px;
+                ">
+
+                ¡Sí, le di sus 10 besitos! 💋
+
+            </button>
+
+            <button id="recuperarNo"
+                class="boton"
+                style="
+                    background:#e6cfaa;
+                    color:#873b32;
+                    padding:12px 20px;
+                    border-radius:22px;
+                    border:1px solid #c7a367;
+                    cursor:pointer;
+                    margin:5px;
+                ">
+
+                Todavía no
+
+            </button>
+
+            <p>
+                🎁 Recupera tu regalito
+                y consigue Suricoins adicionales.
+            </p>
+
+        `;
+
+        zona.appendChild(panel);
+
+        zona.style.display = "block";
+
+        let confirmado = false;
+
+        panel.querySelector("#recuperarSi")
+            .onclick = function() {
+
+                if (confirmado) return;
+
+                confirmado = true;
+
+                this.disabled = true;
+
+                panel.querySelector("#recuperarNo")
+                    .disabled = true;
+
+                panel.innerHTML = `
+
+                    <div style="font-size:60px">
+                        🥰
+                    </div>
+
+                    <h2>¡Muak, muak, muak!</h2>
+
+                    <p>
+                        Gracias por mis besitos,
+                        mi Tamalito preciado.
+                    </p>
+
+                    <p>
+                        Recuperaste tu sorpresita.
+                    </p>
+
+                    <button id="abrirRecuperado"
+                        class="boton"
+                        style="
+                            background:#ac3244;
+                            color:#fff4dc;
+                            padding:13px 20px;
+                            border-radius:22px;
+                            border:1px solid #c7a367;
+                            cursor:pointer;
+                        ">
+
+                        Abrir mi regalito 🎁
+
+                    </button>
+
+                `;
+
+                lanzarCorazones(50);
+
+                panel.querySelector("#abrirRecuperado")
+                    .onclick = function() {
+
+                        this.disabled = true;
+
+                        entregarRegalo(true);
+
+                    };
+            };
+
+        panel.querySelector("#recuperarNo")
+            .onclick = () => {
+
+                cerrarModal();
+
+            };
 
         return;
     }
 
-    const regalo = REGALOS[dia];
+    /* ======================================
+       REGALOS NORMALES Y YA ABIERTOS
+    ====================================== */
 
-    const primeraVez = !estaAbierto(dia);
-
-    if (primeraVez) {
-
-        abiertos.push(dia);
-
-        guardar();
-
-        renderizarCalendario();
-
-        lanzarCorazones(dia === 24 ? 100 : 35);
-
-    }
-
-    mostrarModal(
-        regalo.icono,
-        `${dia} DE DICIEMBRE DE ${ANIO}`,
-        regalo.titulo,
-        regalo.mensaje,
-        regalo
-    );
-
-    actualizarContador();
-
+    entregarRegalo(false);
 }
-
 
 /* =====================================
    MOSTRAR CARTA O REGALO
