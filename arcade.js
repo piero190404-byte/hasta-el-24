@@ -69,8 +69,8 @@
     function premiar(juego, puntos) {
 
         const monedas = Math.min(
-            30,
-            Math.floor(puntos / 10)
+            100,
+            Math.floor(puntos / 2)
         );
 
         let entregadas = 0;
