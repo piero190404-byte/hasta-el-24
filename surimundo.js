@@ -2288,6 +2288,44 @@ window.SurimundoArcadePremio = function(
     return premio;
 };
 
+
+    /* V16 - Nuestro hogar juntos: una sola cartera */
+    for(const f of [{id:"helado",emoji:"🍦",name:"Heladito",price:8,value:18},{id:"choco-caliente",emoji:"☕",name:"Chocolatito caliente",price:8,value:16}]) if(!FOODS.some(x=>x.id===f.id)) FOODS.push(f);
+    const homeFurniture=[
+      ["sofa","🛋️","Sofacito",90,"sala"],["televisor","📺","Televisor",120,"sala"],["mesa","🪑","Mesita romántica",45,"sala"],["alfombra","🟫","Alfombrita",30,"sala"],["vela","🕯️","Velitas",20,"amor"],["cama","🛏️","Camita",100,"dormitorio"],["almohada","🛌","Almohadita",20,"dormitorio"],["refrigeradora","🧊","Refrigeradora",90,"cocina"],["cocinita","🍳","Cocinita",80,"cocina"],["cafetera","☕","Cafetera",45,"cocina"],["banera","🛁","Bañera",75,"bano"],["espejo","🪞","Espejito",35,"bano"],["ducha","🚿","Duchita",45,"bano"],["consola","🎮","Consola",120,"juegos"],["arcade","🕹️","Máquina Arcade",180,"juegos"],["pelota","⚽","Pelotita",20,"juegos"],["lampara","💡","Lamparita",25,"sala"],["biblioteca","📚","Biblioteca",65,"sala"],["corazon","💖","Corazón",25,"amor"],["reloj","🕰️","Reloj",45,"sala"],["cofre","🧰","Cofre",60,"amor"],["musica","🎵","Equipo de música",70,"sala"],["canasta","🧺","Canastita",20,"cocina"],["ventana","🪟","Ventanita",50,"dormitorio"]
+    ].map(([id,emoji,name,price,room])=>({id,emoji,name,price,room}));
+    const homeClothes=[["original","🎀","Original",0],["navidad","🎅","Navideño",35],["pijama","🌙","Pijamita",30],["princesa","👑","Princesita",90],["chef","👩‍🍳","Chef",50],["aventura","🧭","Aventurera",65],["aniversario","💖","Nueve meses",0]].map(([id,emoji,name,price])=>({id,emoji,name,price}));
+    const homeReady=()=>nowPeruDate()>="2026-12-14";
+    function homeState(){
+      const h=state.homeV16 ||= {};
+      h.arrived=!!h.arrived;
+      h.room=Object.hasOwn(ROOMS,h.room)?h.room:"sala";
+      h.owned=Array.isArray(h.owned)?h.owned:[];
+      h.positions=h.positions&&typeof h.positions==="object"?h.positions:{};
+      h.clothes=Array.isArray(h.clothes)?h.clothes:["original"];
+      h.outfit=homeClothes.some(x=>x.id===h.outfit)&&h.clothes.includes(h.outfit)?h.outfit:"original";
+      h.tamal={hunger:85,happiness:90,energy:95,hygiene:90,love:95,...h.tamal};
+      h.day=h.day||"";h.tasks=Array.isArray(h.tasks)?h.tasks:[];
+      if(typeof h.scene!=="string")h.scene="pareja";
+      h.message=h.message||"Nuestro hogar está lleno de amor.";
+      return h;
+    }
+    function homeRefresh(){save();const el=document.getElementById("swEntryCoins");if(el)el.textContent=state.coins;updateTopInfo();notifyWardrobeChange()}
+    function homeCatalog(){return [...DECORATIONS.map(x=>({...x,room:"sala",original:true})),...homeFurniture]}
+    function homeOwned(id){return state.decorations.includes(id)||homeState().owned.includes(id)}
+    function homeActive(){return homeReady()&&homeState().arrived}
+    function homeMission(type){const h=homeState(),today=nowPeruDate();if(h.day!==today){h.day=today;h.tasks=[]}if(!h.tasks.includes(type))h.tasks.push(type);return h.tasks.length>=3&&gainCoins(100,"Tres actividades juntos","hogar-pareja-"+today)}
+    window.SurimundoHogar={
+      snapshot(){const h=homeState();ensureWardrobeState();return JSON.parse(JSON.stringify({ready:homeReady(),home:h,coins:state.coins,suri:{hunger:state.hunger,happiness:state.happiness,energy:state.energy,hygiene:state.hygiene,love:state.love},catalog:homeCatalog().map(x=>({...x,owned:homeOwned(x.id)})),foods:FOODS.map(f=>({...f,count:state.inventory[f.id]||0})),clothes:homeClothes,wardrobe:state.wardrobe,tasks:h.day===nowPeruDate()?h.tasks:[],dailyPaid:state.rewards.includes("hogar-pareja-"+nowPeruDate())}))},
+      arrive(){if(!homeReady())return false;const h=homeState();if(h.arrived)return true;h.arrived=true;for(const id of ["sofa","cama","mesa","lampara"])if(!h.owned.includes(id))h.owned.push(id);if(!h.clothes.includes("aniversario"))h.clothes.push("aniversario");h.outfit="aniversario";h.positions.sofa||={room:"sala",x:20,y:75,size:65,rotation:0};h.positions.cama||={room:"dormitorio",x:76,y:75,size:70,rotation:0};h.scene="abrazo";h.message="¡Por fin estamos juntitos!";gainCoins(300,"Bienvenida de Tamalito","hogar-bienvenida-tamalito-v16");homeRefresh();return true},
+      buy(id){if(!homeActive())return false;const item=homeCatalog().find(x=>x.id===id);if(!item)return false;if(homeOwned(id))return true;if(!spendCoins(item.price,item.name))return false;if(item.original){state.decorations.push(id);giveXP(10);unlockAchievements()}else homeState().owned.push(id);homeRefresh();return true},
+      place(id,pos){if(!homeActive()||!homeOwned(id))return false;const h=homeState();if(pos===null){delete h.positions[id];save();return true}if(!pos||!Object.hasOwn(ROOMS,pos.room))return false;const limit=(n,min,max,f)=>Number.isFinite(Number(n))?Math.max(min,Math.min(max,Number(n))):f;h.positions[id]={room:pos.room,x:limit(pos.x,8,92,25),y:limit(pos.y,12,90,70),size:limit(pos.size,25,110,55),rotation:limit(pos.rotation,-180,180,0)};save();return true},
+      room(id){if(!homeActive()||!Object.hasOwn(ROOMS,id))return false;const h=homeState();h.room=id;h.scene="";save();return true},
+      outfit(id){if(!homeActive())return false;const item=homeClothes.find(x=>x.id===id),h=homeState();if(!item)return false;if(!h.clothes.includes(id)){if(item.price&&!spendCoins(item.price,item.name))return false;h.clothes.push(id)}h.outfit=id;homeRefresh();return true},
+      food(id,share){if(!homeActive())return false;const f=FOODS.find(x=>x.id===id),h=homeState();if(!f)return false;if(!share){if(!spendCoins(f.price,f.name))return false;state.inventory[id]=(state.inventory[id]||0)+1;homeRefresh();return true}if((state.inventory[id]||0)<1)return false;state.inventory[id]--;state.hunger=clamp(state.hunger+f.value);h.tamal.hunger=clamp(h.tamal.hunger+f.value);state.happiness=clamp(state.happiness+8);h.tamal.happiness=clamp(h.tamal.happiness+10);state.actions.feed++;h.room="cocina";h.scene="pareja";h.message="¡Ñam ñam! Compartimos "+f.name+".";careReward();giveXP(7);unlockAchievements();const reward=homeMission("comer");homeRefresh();return {reward}},
+      activity(id){if(!homeActive())return false;const opts={abrazo:["amor","abrazo","¡Qué bonito tenerte a mi ladito!",{happiness:12,love:10},"pet"],beso:["amor","besitos","¡Muak, muak!",{happiness:10,love:15},"kiss"],dormir:["dormitorio","dormir","Dulces sueños, mi amor.",{energy:30,happiness:5},"sleep"],jugar:["juegos","regalos","¡Una aventura para los dos!",{energy:-5,happiness:18},"play"],bano:["bano","pareja","¡Limpitos y felices!",{hygiene:25,happiness:5},"bath"],pelicula:["sala","abrazo","Una peliculita y una mantita.",{happiness:12,love:5},"pet"],bailar:["sala","besitos","¿Me regalas este baile?",{energy:-5,happiness:15,love:8},"play"]};if(!Object.hasOwn(opts,id))return false;const [room,scene,message,delta,action]=opts[id],h=homeState();if(delta.energy<0&&(state.energy<5||h.tamal.energy<5))return false;for(const [k,v] of Object.entries(delta)){state[k]=clamp(state[k]+v);h.tamal[k]=clamp(h.tamal[k]+v)}h.room=room;h.scene=scene;h.message=message;state.actions[action]++;careReward();giveXP(5);unlockAchievements();const reward=homeMission(id);homeRefresh();return {reward}}
+    };
+
     installEntry();
 
     setInterval(() => {
