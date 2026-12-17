@@ -2318,7 +2318,7 @@ window.SurimundoArcadePremio = function(
     window.SurimundoHogar={
       snapshot(){const h=homeState();ensureWardrobeState();return JSON.parse(JSON.stringify({ready:homeReady(),home:h,coins:state.coins,suri:{hunger:state.hunger,happiness:state.happiness,energy:state.energy,hygiene:state.hygiene,love:state.love},catalog:homeCatalog().map(x=>({...x,owned:homeOwned(x.id)})),foods:FOODS.map(f=>({...f,count:state.inventory[f.id]||0})),clothes:homeClothes,wardrobe:state.wardrobe,tasks:h.day===nowPeruDate()?h.tasks:[],dailyPaid:state.rewards.includes("hogar-pareja-"+nowPeruDate())}))},
       arrive(){if(!homeReady())return false;const h=homeState();if(h.arrived)return true;h.arrived=true;for(const id of ["sofa","cama","mesa","lampara"])if(!h.owned.includes(id))h.owned.push(id);if(!h.clothes.includes("aniversario"))h.clothes.push("aniversario");h.outfit="aniversario";h.positions.sofa||={room:"sala",x:20,y:75,size:65,rotation:0};h.positions.cama||={room:"dormitorio",x:76,y:75,size:70,rotation:0};h.scene="abrazo";h.message="¡Por fin estamos juntitos!";gainCoins(300,"Bienvenida de Tamalito","hogar-bienvenida-tamalito-v16");homeRefresh();return true},
-      buy(id){if(!homeActive())return false;const item=homeCatalog().find(x=>x.id===id);if(!item)return false;if(homeOwned(id))return true;if(!spendCoins(item.price,item.name))return false;if(item.original){state.decorations.push(id);giveXP(10);unlockAchievements()}else homeState().owned.push(id);homeRefresh();return true},
+      buy(id){if(!homeActive())return false;const item=homeCatalog().find(x=>x.id===id);if(!item)return false;if(homeOwned(id))return true;if(item.exclusive)return false;if(!spendCoins(item.price,item.name))return false;if(item.original){state.decorations.push(id);giveXP(10);unlockAchievements()}else homeState().owned.push(id);homeRefresh();return true},
       place(id,pos){if(!homeActive()||!homeOwned(id))return false;const h=homeState();if(pos===null){delete h.positions[id];save();return true}if(!pos||!Object.hasOwn(ROOMS,pos.room))return false;const limit=(n,min,max,f)=>Number.isFinite(Number(n))?Math.max(min,Math.min(max,Number(n))):f;h.positions[id]={room:pos.room,x:limit(pos.x,8,92,25),y:limit(pos.y,12,90,70),size:limit(pos.size,25,110,55),rotation:limit(pos.rotation,-180,180,0)};save();return true},
       room(id){if(!homeActive()||!Object.hasOwn(ROOMS,id))return false;const h=homeState();h.room=id;h.scene="";save();return true},
       outfit(id){if(!homeActive())return false;const item=homeClothes.find(x=>x.id===id),h=homeState();if(!item)return false;if(!h.clothes.includes(id)){if(item.price&&!spendCoins(item.price,item.name))return false;h.clothes.push(id)}h.outfit=id;homeRefresh();return true},
@@ -2357,6 +2357,45 @@ window.SurimundoArcadePremio = function(
       step(id){if(nowPeruDate()<"2026-12-24"||!["bienvenida","pelicula","cena","arbol","regalos","carta","fiesta","futuro"].includes(id))return false;const n=navState();if(!n.steps.includes(id))n.steps.push(id);save();return true},
       final(){if(nowPeruDate()<"2026-12-24"||navState().steps.length<8)return false;const paid=gainCoins(1000,"Nuestra gran Nochebuena","navidad-v17-final");const h=homeState();for(const id of ["nav-estrella","nav-trineo","nav-peluche"])if(!h.owned.includes(id))h.owned.push(id);homeRefresh();return {paid}},
       note(k,v){if(!["letter","wish","dinner","snowman"].includes(k))return false;navState()[k]=String(v).slice(0,2000);save();return true}
+    };
+
+
+    /* V17.2: persistent adventures in the same Suricoins account */
+    const adventureCars=[["pie","🚶","A pie",0],["bici","🚲","Bicicleta para dos",90],["auto","🚗","Carrito de amor",250],["trineo","🛷","Trineo mágico",350]].map(([id,emoji,name,price])=>({id,emoji,name,price}));
+    const adventurePets=[["perrito","🐶","Perrito",100],["gatito","🐱","Gatito",100],["conejo","🐰","Conejito",80]].map(([id,emoji,name,price])=>({id,emoji,name,price}));
+    const adventureSeeds=[["rosa","🌹","Rosa",12,60,35],["tulipan","🌷","Tulipán",10,45,30],["girasol","🌻","Girasol",15,90,45]].map(([id,emoji,name,price,seconds,reward])=>({id,emoji,name,price,seconds,reward}));
+    const adventureUpgrades=[["terraza","🌿","Terraza romántica",120],["cine","📽️","Cine en casa",160],["jardin","🌸","Jardín privado",180],["garaje","🚗","Garaje",140]].map(([id,emoji,name,price])=>({id,emoji,name,price}));
+    const adventureRides=[["rueda","🎡","Rueda de la fortuna",10],["carrusel","🎠","Carrusel",8],["tren","🚂","Tren navideño",0]].map(([id,emoji,name,price])=>({id,emoji,name,price}));
+    for(const f of [{id:"paneton",emoji:"🍞",name:"Panetón",price:12,value:20},{id:"jugo",emoji:"🧃",name:"Juguito",price:7,value:12},{id:"pastel",emoji:"🍰",name:"Pastelito",price:14,value:23}])if(!FOODS.some(x=>x.id===f.id))FOODS.push(f);
+    for(const [id,emoji,name] of [["terraza","🌿","Rincón de terraza"],["cine","📽️","Proyector de cine"],["jardin","🌸","Jardín de flores"],["garaje","🚗","Carrito decorativo"]])if(!homeFurniture.some(x=>x.id==="exp-"+id))homeFurniture.push({id:"exp-"+id,emoji,name,price:999999,room:"sala",exclusive:true});
+    function adventureState(){
+      const a=state.adventureV172 ||= {};
+      a.cars=Array.isArray(a.cars)?a.cars:["pie"];
+      a.car=a.cars.includes(a.car)?a.car:"pie";
+      a.pets=a.pets&&typeof a.pets==="object"?a.pets:{};
+      a.plots=Array.isArray(a.plots)?a.plots:[null,null,null,null];
+      a.upgrades=Array.isArray(a.upgrades)?a.upgrades:[];
+      a.treasures=Array.isArray(a.treasures)?a.treasures:[];
+      a.rides=Array.isArray(a.rides)?a.rides:[];
+      a.flowers=Number(a.flowers)||0;
+      const today=nowPeruDate();
+      if(a.day!==today){a.day=today;a.treasures=[];a.rides=[];a.petCare=[]}
+      a.petCare=Array.isArray(a.petCare)?a.petCare:[];
+      return a;
+    }
+    window.SurimundoAventuras={
+      snapshot(){const a=adventureState();return JSON.parse(JSON.stringify({a,coins:state.coins,today:nowPeruDate(),cars:adventureCars,pets:adventurePets,seeds:adventureSeeds,upgrades:adventureUpgrades,rides:adventureRides,foods:FOODS.map(f=>({...f,count:state.inventory[f.id]||0})),arrived:homeState().arrived}))},
+      car(id){const a=adventureState(),c=adventureCars.find(x=>x.id===id);if(!c)return false;if(!a.cars.includes(id)){if(!spendCoins(c.price,c.name))return false;a.cars.push(id)}a.car=id;homeRefresh();return true},
+      treasure(i){const a=adventureState();if(!Number.isInteger(i)||i<0||i>4||a.treasures.includes(i))return false;a.treasures.push(i);const amount=20+i*5;gainCoins(amount,"Tesoro del pueblito","v172-treasure-"+a.day+"-"+i);homeRefresh();return {amount}},
+      adopt(id){const a=adventureState(),p=adventurePets.find(x=>x.id===id);if(!p)return false;if(a.pets[id])return true;if(!spendCoins(p.price,p.name))return false;a.pets[id]={name:p.name,hunger:75,happiness:80,energy:90};homeRefresh();return true},
+      petName(id,name){const p=adventureState().pets[id];if(!p)return false;p.name=String(name).trim().slice(0,24)||"Mascotita";save();return true},
+      petCare(id,kind){const a=adventureState(),p=a.pets[id];if(!p||!["feed","play","sleep"].includes(kind))return false;if(kind==="feed"){if(!spendCoins(3,"Comidita de mascota"))return false;p.hunger=clamp(p.hunger+25)}if(kind==="play"){if(p.energy<10)return false;p.energy=clamp(p.energy-10);p.happiness=clamp(p.happiness+20)}if(kind==="sleep")p.energy=clamp(p.energy+30);const k=id+"-"+kind;if(!a.petCare.includes(k))a.petCare.push(k);const paid=["feed","play","sleep"].every(x=>a.petCare.includes(id+"-"+x))&&gainCoins(25,"Cuidado de mascota","v172-pet-"+a.day+"-"+id);homeRefresh();return {paid}},
+      plant(i,id){const a=adventureState(),f=adventureSeeds.find(x=>x.id===id);if(!Number.isInteger(i)||i<0||i>=4||a.plots[i]||!f)return false;if(!spendCoins(f.price,"Semilla de "+f.name))return false;a.plots[i]={id,planted:Date.now(),ready:Date.now()+f.seconds*1000,watered:false};homeRefresh();return true},
+      water(i){const p=adventureState().plots[i];if(!p||p.watered)return false;p.watered=true;p.ready=Math.max(Date.now(),p.ready-15000);save();return true},
+      harvest(i){const a=adventureState(),p=a.plots[i];if(!p||Date.now()<p.ready)return false;const f=adventureSeeds.find(x=>x.id===p.id);if(!f)return false;a.plots[i]=null;a.flowers++;gainCoins(f.reward,"Cosecha de "+f.name);homeRefresh();return {amount:f.reward}},
+      ride(id){const a=adventureState(),r=adventureRides.find(x=>x.id===id);if(!r)return false;if(r.price&&!spendCoins(r.price,r.name))return false;if(!a.rides.includes(id))a.rides.push(id);const paid=a.rides.length===3&&gainCoins(50,"Paseo completo","v172-rides-"+a.day);homeRefresh();return {paid}},
+      grocery(id){const f=FOODS.find(x=>x.id===id);if(!f||!spendCoins(f.price,f.name))return false;state.inventory[id]=(state.inventory[id]||0)+1;homeRefresh();return true},
+      upgrade(id){const a=adventureState(),u=adventureUpgrades.find(x=>x.id===id);if(!u||!homeState().arrived)return false;if(a.upgrades.includes(id))return true;if(!spendCoins(u.price,u.name))return false;a.upgrades.push(id);const h=homeState(),item="exp-"+id;if(!h.owned.includes(item))h.owned.push(item);homeRefresh();return true}
     };
 
     installEntry();
