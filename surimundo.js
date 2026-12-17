@@ -2326,6 +2326,39 @@ window.SurimundoArcadePremio = function(
       activity(id){if(!homeActive())return false;const opts={abrazo:["amor","abrazo","¡Qué bonito tenerte a mi ladito!",{happiness:12,love:10},"pet"],beso:["amor","besitos","¡Muak, muak!",{happiness:10,love:15},"kiss"],dormir:["dormitorio","dormir","Dulces sueños, mi amor.",{energy:30,happiness:5},"sleep"],jugar:["juegos","regalos","¡Una aventura para los dos!",{energy:-5,happiness:18},"play"],bano:["bano","pareja","¡Limpitos y felices!",{hygiene:25,happiness:5},"bath"],pelicula:["sala","abrazo","Una peliculita y una mantita.",{happiness:12,love:5},"pet"],bailar:["sala","besitos","¿Me regalas este baile?",{energy:-5,happiness:15,love:8},"play"]};if(!Object.hasOwn(opts,id))return false;const [room,scene,message,delta,action]=opts[id],h=homeState();if(delta.energy<0&&(state.energy<5||h.tamal.energy<5))return false;for(const [k,v] of Object.entries(delta)){state[k]=clamp(state[k]+v);h.tamal[k]=clamp(h.tamal[k]+v)}h.room=room;h.scene=scene;h.message=message;state.actions[action]++;careReward();giveXP(5);unlockAchievements();const reward=homeMission(id);homeRefresh();return {reward}}
     };
 
+
+    /* V17: Navidad, premios únicos y catálogo integrado */
+    for(const [id,emoji,name,price,room] of [
+      ["nav-corona","🎀","Corona navideña",25,"sala"],["nav-luces","✨","Luces navideñas",30,"sala"],
+      ["nav-nieve","⛄","Muñeco de nieve",35,"sala"],["nav-calcetin","🧦","Calcetines navideños",20,"sala"],
+      ["nav-campana","🔔","Campanitas",20,"sala"],["nav-regalos","🎁","Regalos bajo el árbol",35,"sala"],
+      ["nav-galletas","🍪","Bandeja navideña",20,"cocina"],["nav-estrella","⭐","Estrella de Nochebuena",50,"amor"],
+      ["nav-trineo","🛷","Trineo de Navidad",75,"juegos"],["nav-farol","🏮","Farol navideño",30,"sala"],
+      ["nav-peluche","🧸","Peluche de Navidad",45,"dormitorio"]
+    ]) if(!homeFurniture.some(x=>x.id===id))homeFurniture.push({id,emoji,name,price,room});
+    const navDates=["2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24"];
+    const navGameCaps={noel:150,nieve:100,galletas:100,regalos:150,besitos:100,trineo:150,puzzle:100};
+    function navState(){
+      const n=state.navidadV17 ||= {};
+      n.ornaments=Array.isArray(n.ornaments)?n.ornaments:[];
+      n.missions=Array.isArray(n.missions)?n.missions:[];
+      n.steps=Array.isArray(n.steps)?n.steps:[];
+      n.records=n.records&&typeof n.records==="object"?n.records:{};
+      n.games=n.games&&typeof n.games==="object"?n.games:{};
+      n.settings={lights:true,snow:true,night:false,...n.settings};
+      return n;
+    }
+    window.SurimundoNavidad={
+      snapshot(){const n=navState();return JSON.parse(JSON.stringify({today:nowPeruDate(),coins:state.coins,n,finalPaid:state.rewards.includes("navidad-v17-final"),arrived:homeState().arrived}))},
+      setting(k,v){if(!["lights","snow","night"].includes(k))return false;navState().settings[k]=!!v;save();return true},
+      ornament(i){if(!Number.isInteger(i)||i<1||i>24||nowPeruDate()<"2026-12-"+String(i).padStart(2,"0"))return false;const a=navState().ornaments;if(!a.includes(i)){a.push(i);gainCoins(5,"Adorno del árbol "+i,"nav-adorn-"+i);homeRefresh()}return true},
+      mission(day){if(!Number.isInteger(day)||day<17||day>24||nowPeruDate()<navDates[day-17])return false;const n=navState();if(!n.missions.includes(day))n.missions.push(day);const paid=gainCoins(75,"Misión navideña "+day,"nav-mission-"+day);homeRefresh();return {paid}},
+      game(id,score){if(!Object.hasOwn(navGameCaps,id)||!Number.isFinite(score)||score<0)return false;const n=navState(),today=nowPeruDate(),cap=navGameCaps[id];score=Math.floor(score);n.records[id]=Math.max(n.records[id]||0,score);if(n.gameDay!==today){n.gameDay=today;n.games={}}const remaining=Math.max(0,cap-(n.games[id]||0));const amount=Math.min(remaining,Math.floor(score));if(amount){n.games[id]=(n.games[id]||0)+amount;gainCoins(amount,"Juego navideño "+id)}homeRefresh();return amount},
+      step(id){if(nowPeruDate()<"2026-12-24"||!["bienvenida","pelicula","cena","arbol","regalos","carta","fiesta","futuro"].includes(id))return false;const n=navState();if(!n.steps.includes(id))n.steps.push(id);save();return true},
+      final(){if(nowPeruDate()<"2026-12-24"||navState().steps.length<8)return false;const paid=gainCoins(1000,"Nuestra gran Nochebuena","navidad-v17-final");const h=homeState();for(const id of ["nav-estrella","nav-trineo","nav-peluche"])if(!h.owned.includes(id))h.owned.push(id);homeRefresh();return {paid}},
+      note(k,v){if(!["letter","wish","dinner","snowman"].includes(k))return false;navState()[k]=String(v).slice(0,2000);save();return true}
+    };
+
     installEntry();
 
     setInterval(() => {
