@@ -2416,6 +2416,24 @@ window.SurimundoArcadePremio = function(
     };
     if(!homeFurniture.some(x=>x.id==="final18-star"))homeFurniture.push({id:"final18-star",emoji:"🌟",name:"Estrella legendaria del amor",price:999999,room:"amor",exclusive:true});
 
+
+    /* Gaming World: rewards and level progress share Surimundo storage. */
+    const gamingLimits={adventure:30,kart:15,candy:50,maze:50,chef:8,puzzle:6,fishing:12,tycoon:10};
+    function gamingState(){const g=state.gamingV18 ||= {};g.levels=g.levels||{};g.records=g.records||{};g.xp=Number(g.xp)||0;g.wins=Number(g.wins)||0;g.plays=Number(g.plays)||0;return g}
+    window.SuriGaming={
+      snapshot(){return JSON.parse(JSON.stringify({coins:state.coins,g:gamingState(),limits:gamingLimits}))},
+      result(id,level,score,won,stars){
+        if(!Object.hasOwn(gamingLimits,id)||!Number.isInteger(level)||level<1||level>gamingLimits[id]||!Number.isFinite(score))return false;
+        const g=gamingState(),unlocked=g.levels[id]||1;if(level>unlocked)return false;
+        g.plays++;const key=id+"-"+level;
+        const rec=g.records[key]||{score:0,stars:0,won:false};
+        rec.score=Math.max(rec.score,Math.max(0,Math.floor(score)));
+        let coins=0;
+        if(won){const n=Math.max(1,Math.min(3,Math.floor(stars)||1));if(!rec.won){g.wins++;g.xp+=25+level*3;coins=25+level*5;if(gainCoins(coins,"Gaming World "+id+" nivel "+level,"gaming-v18-"+key)===false)coins=0}rec.won=true;rec.stars=Math.max(rec.stars,n);g.levels[id]=Math.min(gamingLimits[id],Math.max(unlocked,level+1))}
+        g.records[key]=rec;homeRefresh();return {coins,unlocked:g.levels[id]||1};
+      }
+    };
+
     installEntry();
 
     setInterval(() => {
