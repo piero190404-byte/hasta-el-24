@@ -2398,6 +2398,24 @@ window.SurimundoArcadePremio = function(
       upgrade(id){const a=adventureState(),u=adventureUpgrades.find(x=>x.id===id);if(!u||!homeState().arrived)return false;if(a.upgrades.includes(id))return true;if(!spendCoins(u.price,u.name))return false;a.upgrades.push(id);const h=homeState(),item="exp-"+id;if(!h.owned.includes(item))h.owned.push(item);homeRefresh();return true}
     };
 
+
+    window.SurimundoFinal18={
+      reward(id){
+        const rules={date:[21,150],museum:[22,150],story:[23,500],events:[24,300]};
+        if(!Object.hasOwn(rules,id))return false;
+        const [day,amount]=rules[id];
+        if(nowPeruDate()<"2026-12-"+day)return false;
+        if(id==="events"&&Date.now()<Date.parse("2026-12-24T23:59:00-05:00"))return false;
+        const paid=gainCoins(amount,"Cuatro días, un pequeño infinito: "+id,"navidad-final-18-"+id);
+        if(id==="story"){
+          const h=homeState(),item="final18-star";
+          if(!h.owned.includes(item))h.owned.push(item);
+        }
+        homeRefresh();return {paid,amount:paid?amount:0};
+      }
+    };
+    if(!homeFurniture.some(x=>x.id==="final18-star"))homeFurniture.push({id:"final18-star",emoji:"🌟",name:"Estrella legendaria del amor",price:999999,room:"amor",exclusive:true});
+
     installEntry();
 
     setInterval(() => {
